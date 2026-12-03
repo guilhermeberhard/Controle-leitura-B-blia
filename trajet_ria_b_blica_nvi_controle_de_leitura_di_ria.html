@@ -1,0 +1,1486 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Trajetória Bíblica NVI — Controle de Leitura Diária</title>
+  <meta name="description" content="Acompanhamento diário de leitura da Bíblia inteira (NVI) em 365 dias organizados em 6 fases temáticas e cronológicas com diário de reflexão." />
+
+  <!-- Google Fonts: Lora (Serifada acolhedora para títulos/reflexões) e Inter (Interface limpa) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lora:ital,wght@0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            serif: ['Lora', 'Georgia', 'serif'],
+          },
+          colors: {
+            parchment: {
+              50: '#FDFBF7',
+              100: '#F7F3EB',
+              200: '#EDE5D5',
+              300: '#DFD2B8',
+              800: '#292524',
+              900: '#1C1917',
+              950: '#141210',
+            },
+            terracotta: {
+              500: '#C2410C',
+              600: '#9A3412',
+              700: '#7C2D12',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* Ajustes finos para barra de rolagem e transições suaves */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(120, 113, 108, 0.3);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(120, 113, 108, 0.5);
+    }
+    .font-serif-title {
+      font-family: 'Lora', Georgia, serif;
+    }
+  </style>
+</head>
+<body class="bg-parchment-50 text-stone-800 dark:bg-parchment-950 dark:text-stone-200 font-sans antialiased transition-colors duration-200 min-h-screen flex flex-col">
+
+  <!-- Cabeçalho Superior -->
+  <header class="sticky top-0 z-30 bg-parchment-50/90 dark:bg-parchment-950/90 backdrop-blur-md border-b border-parchment-200 dark:border-stone-800">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-amber-800 dark:bg-amber-700 text-parchment-50 flex items-center justify-center shadow-sm shrink-0">
+          <!-- Ícone Livro Aberto -->
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="font-serif-title text-lg sm:text-xl font-bold text-stone-900 dark:text-stone-100 leading-tight">
+            Trajetória Bíblica NVI
+          </h1>
+          <p class="text-xs text-stone-500 dark:text-stone-400">
+            Controle de Leitura Diária • 365 Dias (~15 min/dia)
+          </p>
+        </div>
+      </div>
+
+      <!-- Ações Rápidas: Backup, Importar, Resetar e Tema -->
+      <div class="flex items-center gap-1.5 sm:gap-2">
+        <button id="btnExport" type="button" title="Exportar progresso e anotações (.json)"
+          class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium rounded-xl bg-parchment-100 hover:bg-parchment-200 dark:bg-stone-800 dark:hover:bg-stone-700 text-stone-700 dark:text-stone-200 border border-parchment-200 dark:border-stone-700 transition">
+          <svg class="w-4 h-4 text-amber-800 dark:text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+          </svg>
+          <span class="hidden sm:inline">Exportar</span>
+        </button>
+
+        <label for="inputImport" title="Importar backup (.json)"
+          class="cursor-pointer inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium rounded-xl bg-parchment-100 hover:bg-parchment-200 dark:bg-stone-800 dark:hover:bg-stone-700 text-stone-700 dark:text-stone-200 border border-parchment-200 dark:border-stone-700 transition">
+          <svg class="w-4 h-4 text-amber-800 dark:text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+          </svg>
+          <span class="hidden sm:inline">Importar</span>
+        </label>
+        <input id="inputImport" type="file" accept=".json,application/json" class="hidden" />
+
+        <button id="btnReset" type="button" title="Resetar todo o progresso"
+          class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium rounded-xl bg-parchment-100 hover:bg-red-50 dark:bg-stone-800 dark:hover:bg-red-950/40 text-stone-600 hover:text-red-700 dark:text-stone-300 dark:hover:text-red-400 border border-parchment-200 dark:border-stone-700 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+          <span class="hidden md:inline">Resetar</span>
+        </button>
+
+        <button id="btnTheme" type="button" title="Alternar Modo Claro / Escuro"
+          class="p-2 rounded-xl bg-parchment-100 hover:bg-parchment-200 dark:bg-stone-800 dark:hover:bg-stone-700 text-stone-700 dark:text-amber-300 border border-parchment-200 dark:border-stone-700 transition">
+          <!-- Sol (Modo Escuro ativo) -->
+          <svg id="iconSun" class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+          </svg>
+          <!-- Lua (Modo Claro ativo) -->
+          <svg id="iconMoon" class="w-4 h-4 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Conteúdo Principal -->
+  <main class="max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 flex-1 space-y-6">
+
+    <!-- Painel de Progresso (Dashboard) -->
+    <section aria-label="Painel de Progresso" class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+      
+      <!-- Card Principal: Progresso Geral + Próximo Dia em Destaque -->
+      <div class="lg:col-span-7 bg-white dark:bg-parchment-900 rounded-2xl p-5 sm:p-6 border border-parchment-200 dark:border-stone-800 shadow-sm flex flex-col justify-between gap-5">
+        <div>
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <span class="text-xs font-semibold uppercase tracking-wider text-amber-800 dark:text-amber-400">
+              Progresso da Jornada
+            </span>
+            <span id="statNotesCount" class="text-xs text-stone-500 dark:text-stone-400">
+              0 anotações salvas
+            </span>
+          </div>
+
+          <div class="grid grid-cols-3 gap-3 sm:gap-4 mb-4">
+            <div class="bg-parchment-50 dark:bg-stone-800/70 rounded-xl p-3 border border-parchment-200/70 dark:border-stone-700/70">
+              <div id="statPercent" class="font-serif-title text-2xl sm:text-3xl font-bold text-amber-800 dark:text-amber-400">0%</div>
+              <div class="text-xs text-stone-500 dark:text-stone-400 mt-0.5">Concluído</div>
+            </div>
+            <div class="bg-parchment-50 dark:bg-stone-800/70 rounded-xl p-3 border border-parchment-200/70 dark:border-stone-700/70">
+              <div id="statDays" class="font-serif-title text-2xl sm:text-3xl font-bold text-stone-900 dark:text-stone-100">0 <span class="text-sm font-sans font-normal text-stone-400">/ 365</span></div>
+              <div class="text-xs text-stone-500 dark:text-stone-400 mt-0.5">Dias Lidos</div>
+            </div>
+            <div class="bg-parchment-50 dark:bg-stone-800/70 rounded-xl p-3 border border-parchment-200/70 dark:border-stone-700/70">
+              <div id="statStreak" class="font-serif-title text-2xl sm:text-3xl font-bold text-emerald-700 dark:text-emerald-400">0d</div>
+              <div class="text-xs text-stone-500 dark:text-stone-400 mt-0.5">Sequência (Streak)</div>
+            </div>
+          </div>
+
+          <!-- Barra de progresso geral -->
+          <div class="w-full h-2.5 bg-parchment-200 dark:bg-stone-800 rounded-full overflow-hidden">
+            <div id="overallProgressBar" class="h-full bg-amber-800 dark:bg-amber-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <!-- Destaque Automático do Próximo Dia de Leitura -->
+        <div id="nextDayCard" class="rounded-xl bg-gradient-to-r from-amber-50 to-orange-50/70 dark:from-amber-950/40 dark:to-stone-800/80 border border-amber-200/80 dark:border-amber-800/50 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="space-y-1">
+            <div class="inline-flex items-center gap-1.5 text-xs font-semibold text-amber-900 dark:text-amber-300">
+              <span class="w-2 h-2 rounded-full bg-amber-600 animate-pulse"></span>
+              <span id="nextDayBadge">Próxima Leitura • Dia 1</span>
+            </div>
+            <h2 id="nextDayTitle" class="font-serif-title text-lg font-bold text-stone-900 dark:text-stone-100">
+              Gênesis 1–3
+            </h2>
+            <p id="nextDayReflectionPreview" class="text-xs text-stone-600 dark:text-stone-300 line-clamp-2">
+              A criação boa de Deus, a dignidade humana e a ruptura causada pelo pecado.
+            </p>
+          </div>
+          <button id="btnOpenNextDay" type="button"
+            class="shrink-0 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-amber-800 hover:bg-amber-900 dark:bg-amber-600 dark:hover:bg-amber-500 text-white text-sm font-medium shadow-sm transition">
+            <span>Ler e Refletir</span>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Card Secundário: Progresso por Fase (1 a 6) -->
+      <div class="lg:col-span-5 bg-white dark:bg-parchment-900 rounded-2xl p-5 sm:p-6 border border-parchment-200 dark:border-stone-800 shadow-sm flex flex-col justify-between">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-xs font-semibold uppercase tracking-wider text-amber-800 dark:text-amber-400">
+            Trajetória em 6 Fases
+          </h2>
+          <span class="text-[11px] text-stone-400">Clique para filtrar</span>
+        </div>
+        <div id="phasesProgressContainer" class="space-y-3">
+          <!-- Renderizado dinamicamente via JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- Barra de Filtros e Busca -->
+    <section aria-label="Filtros e Busca" class="bg-white dark:bg-parchment-900 rounded-2xl p-4 sm:p-5 border border-parchment-200 dark:border-stone-800 shadow-sm space-y-4">
+      <div class="flex flex-col md:flex-row gap-3">
+        <!-- Campo de Busca -->
+        <div class="relative flex-1">
+          <svg class="w-4 h-4 text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+          </svg>
+          <input id="searchInput" type="search" placeholder="Buscar por livro, capítulo, dia ou tema (ex: Salmos, Romanos, Dia 42, aliança)..."
+            class="w-full pl-10 pr-4 py-2.5 text-sm rounded-xl bg-parchment-50 dark:bg-stone-800 border border-parchment-200 dark:border-stone-700 text-stone-800 dark:text-stone-100 placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-amber-700/40" />
+        </div>
+
+        <!-- Filtro de Status -->
+        <div class="flex flex-wrap items-center gap-1.5 bg-parchment-100 dark:bg-stone-800 p-1 rounded-xl border border-parchment-200/70 dark:border-stone-700">
+          <button type="button" data-status="all" class="status-btn px-3 py-1.5 text-xs font-medium rounded-lg transition bg-white dark:bg-stone-700 text-stone-900 dark:text-white shadow-sm">
+            Todos
+          </button>
+          <button type="button" data-status="pending" class="status-btn px-3 py-1.5 text-xs font-medium rounded-lg transition text-stone-600 dark:text-stone-300 hover:text-stone-900">
+            Pendentes
+          </button>
+          <button type="button" data-status="completed" class="status-btn px-3 py-1.5 text-xs font-medium rounded-lg transition text-stone-600 dark:text-stone-300 hover:text-stone-900">
+            Concluídos
+          </button>
+          <button type="button" data-status="notes" class="status-btn px-3 py-1.5 text-xs font-medium rounded-lg transition text-stone-600 dark:text-stone-300 hover:text-stone-900">
+            Com Anotações
+          </button>
+        </div>
+      </div>
+
+      <!-- Filtro de Fases (Pills horizontais) -->
+      <div class="flex items-center gap-2 overflow-x-auto pb-1" id="phaseFilterPills">
+        <button type="button" data-phase="all" class="phase-pill shrink-0 px-3 py-1.5 rounded-full text-xs font-medium bg-amber-800 text-white dark:bg-amber-600 transition">
+          Todas as Fases (365)
+        </button>
+        <button type="button" data-phase="1" class="phase-pill shrink-0 px-3 py-1.5 rounded-full text-xs font-medium bg-parchment-100 dark:bg-stone-800 text-stone-700 dark:text-stone-300 hover:bg-parchment-200 dark:hover:bg-stone-700 transition">
+          Fase 1: Origens e Lei
+        </button>
+        <button type="button" data-phase="2" class="phase-pill shrink-0 px-3 py-1.5 rounded-full text-xs font-medium bg-parchment-100 dark:bg-stone-800 text-stone-700 dark:text-stone-300 hover:bg-parchment-200 dark:hover:bg-stone-700 transition">
+          Fase 2: Vida de Jesus
+        </button>
+        <button type="button" data-phase="3" class="phase-pill shrink-0 px-3 py-1.5 rounded-full text-xs font-medium bg-parchment-100 dark:bg-stone-800 text-stone-700 dark:text-stone-300 hover:bg-parchment-200 dark:hover:bg-stone-700 transition">
+          Fase 3: Igreja e Cartas
+        </button>
+        <button type="button" data-phase="4" class="phase-pill shrink-0 px-3 py-1.5 rounded-full text-xs font-medium bg-parchment-100 dark:bg-stone-800 text-stone-700 dark:text-stone-300 hover:bg-parchment-200 dark:hover:bg-stone-700 transition">
+          Fase 4: Reis e Profetas
+        </button>
+        <button type="button" data-phase="5" class="phase-pill shrink-0 px-3 py-1.5 rounded-full text-xs font-medium bg-parchment-100 dark:bg-stone-800 text-stone-700 dark:text-stone-300 hover:bg-parchment-200 dark:hover:bg-stone-700 transition">
+          Fase 5: Sabedoria e Poesia
+        </button>
+        <button type="button" data-phase="6" class="phase-pill shrink-0 px-3 py-1.5 rounded-full text-xs font-medium bg-parchment-100 dark:bg-stone-800 text-stone-700 dark:text-stone-300 hover:bg-parchment-200 dark:hover:bg-stone-700 transition">
+          Fase 6: Cartas Gerais e Consumação
+        </button>
+      </div>
+
+      <!-- Banner informativo da Fase selecionada -->
+      <div id="activePhaseBanner" class="hidden rounded-xl bg-parchment-100/80 dark:bg-stone-800/60 border border-parchment-200 dark:border-stone-700 p-3.5 text-xs text-stone-700 dark:text-stone-300">
+      </div>
+    </section>
+
+    <!-- Contador de resultados -->
+    <div class="flex items-center justify-between text-xs text-stone-500 dark:text-stone-400 px-1">
+      <span id="resultsCount">Exibindo 365 dias de leitura</span>
+      <span>Dica: clique em qualquer cartão para abrir o diário de reflexão</span>
+    </div>
+
+    <!-- Grade de Dias de Leitura -->
+    <section id="daysGrid" aria-label="Lista de Leituras Diárias" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      <!-- Cards gerados via JavaScript -->
+    </section>
+
+    <!-- Estado Vazio (quando busca/filtro não retorna itens) -->
+    <div id="emptyState" class="hidden text-center py-14 px-4 bg-white dark:bg-parchment-900 rounded-2xl border border-parchment-200 dark:border-stone-800">
+      <p class="font-serif-title text-lg font-semibold text-stone-800 dark:text-stone-200 mb-1">
+        Nenhuma leitura encontrada para este filtro
+      </p>
+      <p class="text-sm text-stone-500 dark:text-stone-400 mb-4">
+        Tente buscar por outro livro bíblico ou limpar os filtros ativos.
+      </p>
+      <button id="btnClearFilters" type="button"
+        class="px-4 py-2 rounded-xl bg-amber-800 text-white text-xs font-medium hover:bg-amber-900 transition">
+        Limpar Filtros
+      </button>
+    </div>
+
+  </main>
+
+  <!-- Rodapé -->
+  <footer class="border-t border-parchment-200 dark:border-stone-800 py-6 px-4 mt-10 text-center text-xs text-stone-500 dark:text-stone-400">
+    <p class="font-serif-title text-stone-700 dark:text-stone-300 mb-1">
+      "Lâmpada para os meus pés é a tua palavra e luz para o meu caminho." — Salmos 119:105 (NVI)
+    </p>
+    <p>Seus dados ficam salvos localmente no navegador. Use o botão <strong>Exportar</strong> regularmente para guardar uma cópia de segurança.</p>
+  </footer>
+
+  <!-- Modal / Gaveta de Reflexão e Diário -->
+  <div id="reflectionModal" class="fixed inset-0 z-50 hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <!-- Backdrop -->
+    <div id="modalBackdrop" class="fixed inset-0 bg-stone-950/60 backdrop-blur-xs transition-opacity"></div>
+
+    <!-- Painel do Modal -->
+    <div class="fixed inset-0 overflow-y-auto p-3 sm:p-6 flex items-center justify-center">
+      <div class="relative w-full max-w-2xl bg-parchment-50 dark:bg-parchment-900 rounded-2xl border border-parchment-200 dark:border-stone-700 shadow-2xl overflow-hidden my-auto">
+        
+        <!-- Cabeçalho do Modal -->
+        <div class="px-5 sm:px-6 py-4 bg-white dark:bg-stone-900 border-b border-parchment-200 dark:border-stone-800 flex items-start justify-between gap-4">
+          <div>
+            <div class="flex flex-wrap items-center gap-2 mb-1">
+              <span id="modalDayBadge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-900 dark:bg-amber-900/50 dark:text-amber-300">
+                Dia 1
+              </span>
+              <span id="modalPhaseBadge" class="text-xs font-medium text-stone-500 dark:text-stone-400">
+                Fase 1
+              </span>
+              <span class="text-xs text-stone-400">• ~15 min</span>
+            </div>
+            <h2 id="modalTitle" class="font-serif-title text-xl sm:text-2xl font-bold text-stone-900 dark:text-stone-100">
+              Gênesis 1–3
+            </h2>
+          </div>
+          <button id="btnCloseModal" type="button" aria-label="Fechar janela"
+            class="p-2 rounded-xl text-stone-400 hover:text-stone-700 dark:hover:text-stone-200 hover:bg-parchment-100 dark:hover:bg-stone-800 transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+        <!-- Corpo do Modal -->
+        <div class="p-5 sm:p-6 space-y-5 max-h-[75vh] overflow-y-auto">
+          
+          <!-- Chave de Reflexão Específica do Dia -->
+          <div class="rounded-xl bg-amber-50/90 dark:bg-amber-950/30 border-l-4 border-amber-700 dark:border-amber-500 p-4">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-amber-900 dark:text-amber-300 mb-1">
+              Fio Condutor e Chave de Reflexão do Dia
+            </h3>
+            <p id="modalReflectionKey" class="font-serif-title text-sm sm:text-base text-stone-800 dark:text-stone-200 leading-relaxed">
+            </p>
+          </div>
+
+          <!-- As 3 Perguntas Guia de Estudo -->
+          <div class="rounded-xl bg-white dark:bg-stone-800/60 border border-parchment-200 dark:border-stone-700 p-4 space-y-2.5">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-stone-500 dark:text-stone-400">
+              Roteiro de Meditação (3 Minutos Finais)
+            </h3>
+            <ul class="space-y-2 text-xs sm:text-sm text-stone-700 dark:text-stone-300">
+              <li class="flex items-start gap-2">
+                <span class="font-bold text-amber-800 dark:text-amber-400 shrink-0">1. Contexto:</span>
+                <span>O que está acontecendo nesta passagem e qual é a mensagem central do autor?</span>
+              </li>
+              <li class="flex items-start gap-2">
+                <span class="font-bold text-amber-800 dark:text-amber-400 shrink-0">2. Caráter de Deus:</span>
+                <span>O que este texto revela sobre quem Deus é, sua justiça, fidelidade ou graça?</span>
+              </li>
+              <li class="flex items-start gap-2">
+                <span class="font-bold text-amber-800 dark:text-amber-400 shrink-0">3. Aplicação:</span>
+                <span>Que princípio, alerta ou atitude prática este trecho traz para a minha vida hoje?</span>
+              </li>
+            </ul>
+          </div>
+
+          <!-- Diário Pessoal (Anotações) -->
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <label for="modalNoteTextarea" class="text-xs font-bold uppercase tracking-wider text-stone-600 dark:text-stone-300">
+                Meu Diário de Reflexão e Oração
+              </label>
+              <span id="noteSaveStatus" class="text-[11px] text-emerald-700 dark:text-emerald-400 font-medium opacity-0 transition-opacity">
+                Salvo automaticamente
+              </span>
+            </div>
+            <textarea id="modalNoteTextarea" rows="5"
+              placeholder="Escreva aqui o que mais chamou sua atenção na leitura NVI de hoje, versículos marcantes ou uma oração..."
+              class="w-full rounded-xl bg-white dark:bg-stone-800 border border-parchment-300 dark:border-stone-700 p-3.5 text-sm text-stone-800 dark:text-stone-100 placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-amber-700/40 leading-relaxed"></textarea>
+          </div>
+        </div>
+
+        <!-- Rodapé do Modal: Navegação + Marcar como Concluído -->
+        <div class="px-5 sm:px-6 py-4 bg-white dark:bg-stone-900 border-t border-parchment-200 dark:border-stone-800 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-2">
+            <button id="btnPrevDay" type="button"
+              class="px-3 py-2 rounded-xl text-xs font-medium bg-parchment-100 hover:bg-parchment-200 dark:bg-stone-800 dark:hover:bg-stone-700 text-stone-700 dark:text-stone-200 transition disabled:opacity-40">
+              ← Dia Anterior
+            </button>
+            <button id="btnNextDayModal" type="button"
+              class="px-3 py-2 rounded-xl text-xs font-medium bg-parchment-100 hover:bg-parchment-200 dark:bg-stone-800 dark:hover:bg-stone-700 text-stone-700 dark:text-stone-200 transition disabled:opacity-40">
+              Próximo Dia →
+            </button>
+          </div>
+
+          <button id="btnToggleCompleteModal" type="button"
+            class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold shadow-sm transition">
+            <!-- Conteúdo preenchido via JS -->
+          </button>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal de Confirmação Personalizado (substitui confirm()/alert()) -->
+  <div id="confirmModal" class="fixed inset-0 z-50 hidden" role="dialog" aria-modal="true">
+    <div class="fixed inset-0 bg-stone-950/60 backdrop-blur-xs"></div>
+    <div class="fixed inset-0 flex items-center justify-center p-4">
+      <div class="relative w-full max-w-md bg-white dark:bg-parchment-900 rounded-2xl border border-parchment-200 dark:border-stone-700 p-6 shadow-2xl space-y-4">
+        <h3 id="confirmTitle" class="font-serif-title text-lg font-bold text-stone-900 dark:text-stone-100">
+          Confirmar Ação
+        </h3>
+        <p id="confirmMessage" class="text-sm text-stone-600 dark:text-stone-300 leading-relaxed">
+        </p>
+        <div class="flex justify-end gap-2 pt-2">
+          <button id="btnConfirmCancel" type="button"
+            class="px-4 py-2 rounded-xl text-xs font-medium bg-parchment-100 hover:bg-parchment-200 dark:bg-stone-800 dark:hover:bg-stone-700 text-stone-700 dark:text-stone-200 transition">
+            Cancelar
+          </button>
+          <button id="btnConfirmAccept" type="button"
+            class="px-4 py-2 rounded-xl text-xs font-semibold bg-red-600 hover:bg-red-700 text-white transition">
+            Confirmar
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast de Notificação -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2.5 px-4 py-3 rounded-xl bg-stone-900 dark:bg-stone-100 text-white dark:text-stone-900 text-xs font-medium shadow-xl transition-all">
+    <span id="toastMessage"></span>
+  </div>
+
+  <script>
+    /**
+     * METADADOS DAS 6 FASES DA TRAJETÓRIA BÍBLICA (NVI)
+     */
+    const PHASES_META = {
+      1: {
+        id: 1,
+        shortTitle: "Fase 1: Origens e Alianças",
+        fullTitle: "Fase 1: Origens, Alianças e Fundação de Israel",
+        description: "Da criação do mundo e a queda humana até o chamado de Abraão, a libertação do Egito, o pacto no Sinai e a preparação do povo para entrar na Terra Prometida (Gênesis, Êxodo 1–24, Números e Deuteronômio)."
+      },
+      2: {
+        id: 2,
+        shortTitle: "Fase 2: Vida de Jesus",
+        fullTitle: "Fase 2: A Vida de Jesus e o Coração do Evangelho",
+        description: "Conectar as promessas antigas diretamente ao cumprimento em Jesus Cristo por meio dos quatro Evangelhos (Lucas, Marcos, João e Mateus)."
+      },
+      3: {
+        id: 3,
+        shortTitle: "Fase 3: Igreja e Cartas",
+        fullTitle: "Fase 3: O Nascimento da Igreja e as Cartas Fundamentais",
+        description: "A ação do Espírito Santo na expansão do evangelho e as cartas de Paulo explicando a graça, a fé e a vida em comunidade (Atos a Filemom)."
+      },
+      4: {
+        id: 4,
+        shortTitle: "Fase 4: Reis e Profetas",
+        fullTitle: "Fase 4: História de Israel na Terra, Reis e Profetas",
+        description: "A entrada na Terra Prometida, o período dos juízes, o surgimento da monarquia, a divisão do reino, o exílio e a voz dos profetas chamando o povo de volta a Deus."
+      },
+      5: {
+        id: 5,
+        shortTitle: "Fase 5: Sabedoria e Poesia",
+        fullTitle: "Fase 5: Sabedoria, Poesia e Oração",
+        description: "Aprofundar a vida interior, a oração honesta nas alegrias e angústias, o mistério do sofrimento e o discernimento prático para o cotidiano (Jó, Salmos, Provérbios, Eclesiastes e Cantares)."
+      },
+      6: {
+        id: 6,
+        shortTitle: "Fase 6: Cartas Gerais e Consumação",
+        fullTitle: "Fase 6: Cartas Gerais, Leis Pendentes e a Consumação",
+        description: "Conectar o sacerdócio antigo ao sacrifício definitivo de Cristo (Hebreus, Êxodo 25–40, Levítico e Crônicas), fortalecer a fé nas Cartas Gerais, contemplar Apocalipse e concluir com 54 dias de revisão consolidada."
+      }
+    };
+
+    /**
+     * BANCO DE DADOS COMPLETO DOS 365 DIAS DE LEITURA BÍBLICA (NVI)
+     * Cobre 100% dos 1.189 capítulos da Bíblia (Dias 1–311) + 54 dias de revisão consolidada (Dias 312–365).
+     */
+    const READING_PLAN = [
+      // FASE 1: Origens, Alianças e Fundação de Israel (Dias 1 a 41)
+      { day: 1, phase: 1, title: "Gênesis 1–3", reflection: "A criação boa de Deus, a dignidade humana e a ruptura causada pelo pecado." },
+      { day: 2, phase: 1, title: "Gênesis 4–7", reflection: "O avanço da violência após o Éden, a caminhada de Enoque e o início do dilúvio." },
+      { day: 3, phase: 1, title: "Gênesis 8–11", reflection: "A aliança de preservação com Noé e a dispersão das nações em Babel." },
+      { day: 4, phase: 1, title: "Gênesis 12–15", reflection: "O chamado de Abrão pela fé e a promessa de bênção para todas as famílias da terra." },
+      { day: 5, phase: 1, title: "Gênesis 16–18", reflection: "A espera pela promessa, o sinal da aliança e a intercessão de Abraão por Sodoma." },
+      { day: 6, phase: 1, title: "Gênesis 19–21", reflection: "O juízo sobre Sodoma, a fidelidade de Deus e o nascimento de Isaque." },
+      { day: 7, phase: 1, title: "Gênesis 22–24", reflection: "A prova da fé no monte Moriá e a provisão de Deus na continuidade da linhagem." },
+      { day: 8, phase: 1, title: "Gênesis 25–27", reflection: "Esaú e Jacó: conflitos familiares e como Deus age apesar das falhas humanas." },
+      { day: 9, phase: 1, title: "Gênesis 28–30", reflection: "O sonho de Jacó em Betel e os anos de aprendizado e formação de sua família." },
+      { day: 10, phase: 1, title: "Gênesis 31–33", reflection: "O encontro de Jacó com Deus em Peniel, seu novo nome (Israel) e a reconciliação." },
+      { day: 11, phase: 1, title: "Gênesis 34–36", reflection: "Consequências da vingança, renovação em Betel e as origens de Edom." },
+      { day: 12, phase: 1, title: "Gênesis 37–39", reflection: "José vendido pelos irmãos e sua integridade diante da tentação no Egito." },
+      { day: 13, phase: 1, title: "Gênesis 40–42", reflection: "Da prisão ao governo do Egito: a sabedoria concedida por Deus em tempos de crise." },
+      { day: 14, phase: 1, title: "Gênesis 43–45", reflection: "O arrependimento dos irmãos e o perdão de José: Deus transforma o mal em bem." },
+      { day: 15, phase: 1, title: "Gênesis 46–50", reflection: "Israel estabelece-se no Egito; as bênçãos proféticas de Jacó e a esperança do retorno." },
+      { day: 16, phase: 1, title: "Êxodo 1–4", reflection: "A opressão no Egito, o chamado de Moisés na sarça ardente e o nome do Senhor." },
+      { day: 17, phase: 1, title: "Êxodo 5–8", reflection: "O confronto com o faraó e o início das pragas revelando a soberania de Deus." },
+      { day: 18, phase: 1, title: "Êxodo 9–12", reflection: "A instituição da Páscoa e a libertação definitiva do povo pela mão poderosa de Deus." },
+      { day: 19, phase: 1, title: "Êxodo 13–15", reflection: "A travessia do mar Vermelho e o cântico de celebração pela salvação." },
+      { day: 20, phase: 1, title: "Êxodo 16–19", reflection: "O maná no deserto, o cuidado diário e a chegada ao monte Sinai." },
+      { day: 21, phase: 1, title: "Êxodo 20–24", reflection: "Os Dez Mandamentos e a confirmação da aliança de Israel como povo sacerdotal." },
+      { day: 22, phase: 1, title: "Números 1–4", reflection: "A organização das tribos no acampamento e o serviço dedicado dos levitas." },
+      { day: 23, phase: 1, title: "Números 5–7", reflection: "Santidade na comunidade, a bênção sacerdotal e as ofertas dos líderes." },
+      { day: 24, phase: 1, title: "Números 8–10", reflection: "A nuvem da presença de Deus guiando a partida do Sinai rumo à terra prometida." },
+      { day: 25, phase: 1, title: "Números 11–14", reflection: "A murmuração no deserto, o relatório dos espias e o custo da incredulidade." },
+      { day: 26, phase: 1, title: "Números 15–17", reflection: "A rebelião de Corá e a confirmação da autoridade estabelecida por Deus." },
+      { day: 27, phase: 1, title: "Números 18–21", reflection: "A água da rocha, a serpente de bronze e as primeiras vitórias no caminho." },
+      { day: 28, phase: 1, title: "Números 22–25", reflection: "Balaão abençoa Israel em vez de amaldiçoar, mas o povo cai na idolatria." },
+      { day: 29, phase: 1, title: "Números 26–29", reflection: "A nova geração contada, a sucessão de Josué e o calendário de adoração." },
+      { day: 30, phase: 1, title: "Números 30–33", reflection: "Votos, vitória sobre Midiã e o registro memorial de toda a jornada pelo deserto." },
+      { day: 31, phase: 1, title: "Números 34–36", reflection: "As fronteiras da terra e as cidades de refúgio para justiça e misericórdia." },
+      { day: 32, phase: 1, title: "Deuteronômio 1–3", reflection: "Moisés relembra à nova geração os feitos e a paciência de Deus no deserto." },
+      { day: 33, phase: 1, title: "Deuteronômio 4–6", reflection: "O chamado à obediência por amor: amar o Senhor de todo o coração e alma." },
+      { day: 34, phase: 1, title: "Deuteronômio 7–9", reflection: "Escolhidos pela graça de Deus, não por mérito próprio; alerta contra o orgulho." },
+      { day: 35, phase: 1, title: "Deuteronômio 10–12", reflection: "O que o Senhor pede: temer, andar em seus caminhos e adorar com alegria." },
+      { day: 36, phase: 1, title: "Deuteronômio 13–16", reflection: "Fidelidade exclusiva a Deus, generosidade com os pobres e festas de gratidão." },
+      { day: 37, phase: 1, title: "Deuteronômio 17–20", reflection: "Princípios de liderança justa e a promessa de um profeta semelhante a Moisés." },
+      { day: 38, phase: 1, title: "Deuteronômio 21–24", reflection: "Leis que protegem a dignidade humana, a família e os vulneráveis na sociedade." },
+      { day: 39, phase: 1, title: "Deuteronômio 25–28", reflection: "As bênçãos da fidelidade e as advertências sobre o afastamento da aliança." },
+      { day: 40, phase: 1, title: "Deuteronômio 29–31", reflection: "A escolha entre a vida e a morte; encorajamento para Josué liderar o povo." },
+      { day: 41, phase: 1, title: "Deuteronômio 32–34", reflection: "O cântico de Moisés, sua bênção final às tribos e sua morte diante da terra." },
+
+      // FASE 2: A Vida de Jesus e o Coração do Evangelho (Dias 42 a 69)
+      { day: 42, phase: 2, title: "Lucas 1–2", reflection: "O anúncio e o nascimento de Jesus: alegria para todo o povo e luz para as nações." },
+      { day: 43, phase: 2, title: "Lucas 3–5", reflection: "Batismo, tentação, início do ministério na Galileia e chamado dos primeiros discípulos." },
+      { day: 44, phase: 2, title: "Lucas 6–8", reflection: "O amor aos inimigos, o poder sobre a doença e o mar, e a parábola do semeador." },
+      { day: 45, phase: 2, title: "Lucas 9–10", reflection: "A confissão de Pedro, a transfiguração e o envio dos discípulos; o bom samaritano." },
+      { day: 46, phase: 2, title: "Lucas 11–13", reflection: "Ensino sobre a oração, confiança na provisão do Pai e chamado ao arrependimento." },
+      { day: 47, phase: 2, title: "Lucas 14–16", reflection: "O custo do discipulado e as parábolas da graça: ovelha, moeda e filho perdidos." },
+      { day: 48, phase: 2, title: "Lucas 17–19", reflection: "Gratidão, persistência na oração, o encontro com Zaqueu e a entrada em Jerusalém." },
+      { day: 49, phase: 2, title: "Lucas 20–22", reflection: "Ensinos no templo, a Última Ceia, a instituição da Nova Aliança e a prisão de Jesus." },
+      { day: 50, phase: 2, title: "Lucas 23–24", reflection: "A crucificação, a ressurreição e a explicação das Escrituras no caminho de Emaús." },
+      { day: 51, phase: 2, title: "Marcos 1–4", reflection: "A autoridade imediata do Servo de Deus em ações, curas e parábolas do Reino." },
+      { day: 52, phase: 2, title: "Marcos 5–8", reflection: "Fé diante do impossível, a multiplicação dos pães e o verdadeiro sentido de seguir Jesus." },
+      { day: 53, phase: 2, title: "Marcos 9–12", reflection: "Grandeza é servir: Jesus anuncia sua entrega e resume a Lei no amor a Deus e ao próximo." },
+      { day: 54, phase: 2, title: "Marcos 13–16", reflection: "Vigilância, a paixão no Getsêmani, a cruz e a comissão de anunciar o evangelho." },
+      { day: 55, phase: 2, title: "João 1–3", reflection: "O Verbo que se fez carne, o primeiro sinal em Caná e o novo nascimento com Nicodemos." },
+      { day: 56, phase: 2, title: "João 4–6", reflection: "A água viva para a mulher samaritana e Jesus como o Pão da Vida." },
+      { day: 57, phase: 2, title: "João 7–9", reflection: "Jesus, a Luz do mundo, abre os olhos do cego de nascença diante da incredulidade." },
+      { day: 58, phase: 2, title: "João 10–12", reflection: "O Bom Pastor que dá a vida pelas ovelhas e a ressurreição de Lázaro." },
+      { day: 59, phase: 2, title: "João 13–16", reflection: "O lava-pés, o mandamento do amor, a videira verdadeira e a promessa do Espírito Santo." },
+      { day: 60, phase: 2, title: "João 17–21", reflection: "A oração pela unidade, a entrega na cruz ('Está consumado!') e a restauração de Pedro." },
+      { day: 61, phase: 2, title: "Mateus 1–4", reflection: "Jesus, o Messias prometido a Abraão e Davi; o início da pregação do Reino dos céus." },
+      { day: 62, phase: 2, title: "Mateus 5–7", reflection: "O Sermão do Monte: bem-aventuranças, justiça do coração e a casa sobre a rocha." },
+      { day: 63, phase: 2, title: "Mateus 8–10", reflection: "Compaixão pelas multidões e o envio dos doze apóstolos em missão." },
+      { day: 64, phase: 2, title: "Mateus 11–13", reflection: "O descanso oferecido por Cristo e os mistérios do Reino nas parábolas." },
+      { day: 65, phase: 2, title: "Mateus 14–17", reflection: "Andando sobre as águas, a edificação da Igreja e o brilho da glória de Cristo." },
+      { day: 66, phase: 2, title: "Mateus 18–20", reflection: "Humildade como criança, o dever do perdão sem limites e os últimos que serão primeiros." },
+      { day: 67, phase: 2, title: "Mateus 21–23", reflection: "Autoridade questionada no templo e denúncia contra a religiosidade hipócrita." },
+      { day: 68, phase: 2, title: "Mateus 24–25", reflection: "O sermão profético, a parábola dos talentos e o serviço aos pequeninos." },
+      { day: 69, phase: 2, title: "Mateus 26–28", reflection: "Morte, ressurreição e a Grande Comissão: fazer discípulos de todas as nações." },
+
+      // FASE 3: O Nascimento da Igreja e as Cartas Fundamentais (Dias 70 a 102)
+      { day: 70, phase: 3, title: "Atos 1–3", reflection: "O Pentecostes, o nascimento da Igreja em Jerusalém e a comunhão dos primeiros cristãos." },
+      { day: 71, phase: 3, title: "Atos 4–6", reflection: "Ousadia diante das ameaças, integridade na igreja e escolha dos sete diáconos." },
+      { day: 72, phase: 3, title: "Atos 7–9", reflection: "O testemunho de Estêvão, a expansão para Samaria e a conversão de Saulo (Paulo)." },
+      { day: 73, phase: 3, title: "Atos 10–12", reflection: "O evangelho alcança os gentios na casa de Cornélio e a igreja cresce em Antioquia." },
+      { day: 74, phase: 3, title: "Atos 13–15", reflection: "A primeira viagem missionária e o concílio de Jerusalém reafirmando a salvação pela graça." },
+      { day: 75, phase: 3, title: "Atos 16–18", reflection: "O evangelho chega à Europa (Filipos, Tessalônica, Atenas e Corinto)." },
+      { day: 76, phase: 3, title: "Atos 19–21", reflection: "Transformação em Éfeso, despedida dos presbíteros e retorno de Paulo a Jerusalém." },
+      { day: 77, phase: 3, title: "Atos 22–25", reflection: "A defesa de Paulo diante das autoridades e sua apelação para testemunhar em Roma." },
+      { day: 78, phase: 3, title: "Atos 26–28", reflection: "O naufrágio, a fidelidade de Deus na tempestade e a pregação desimpedida em Roma." },
+      { day: 79, phase: 3, title: "Gálatas 1–3", reflection: "A defesa do evangelho único da graça: justificados pela fé, não por obras da lei." },
+      { day: 80, phase: 3, title: "Gálatas 4–6", reflection: "A liberdade dos filhos de Deus, o fruto do Espírito e o carregar os fardos uns dos outros." },
+      { day: 81, phase: 3, title: "Romanos 1–3", reflection: "A necessidade universal de salvação e a justiça de Deus revelada pela fé em Cristo." },
+      { day: 82, phase: 3, title: "Romanos 4–6", reflection: "O exemplo da fé de Abraão, a paz com Deus e a nova vida livre do domínio do pecado." },
+      { day: 83, phase: 3, title: "Romanos 7–8", reflection: "A luta interior e a vitória pela vida no Espírito: nada nos separa do amor de Deus." },
+      { day: 84, phase: 3, title: "Romanos 9–11", reflection: "A soberania e a misericórdia de Deus na história de Israel e dos gentios." },
+      { day: 85, phase: 3, title: "Romanos 12–16", reflection: "O culto racional na vida prática: amor sincero, humildade e acolhimento mútuo." },
+      { day: 86, phase: 3, title: "1 Coríntios 1–4", reflection: "A sabedoria da cruz contra as divisões partidárias dentro da igreja." },
+      { day: 87, phase: 3, title: "1 Coríntios 5–8", reflection: "Santidade nas relações, o corpo como templo do Espírito e o amor acima do saber." },
+      { day: 88, phase: 3, title: "1 Coríntios 9–12", reflection: "Fazer tudo para a glória de Deus, a Ceia do Senhor e a unidade na diversidade dos dons." },
+      { day: 89, phase: 3, title: "1 Coríntios 13–16", reflection: "A supremacia do amor e a certeza da ressurreição de Cristo e dos crentes." },
+      { day: 90, phase: 3, title: "2 Coríntios 1–4", reflection: "O Deus de toda consolação e o tesouro do evangelho em vasos de barro." },
+      { day: 91, phase: 3, title: "2 Coríntios 5–9", reflection: "Embaixadores da reconciliação e a alegria da generosidade cristã." },
+      { day: 92, phase: 3, title: "2 Coríntios 10–13", reflection: "O poder de Deus que se aperfeiçoa na fraqueza humana." },
+      { day: 93, phase: 3, title: "Efésios 1–3", reflection: "As bênçãos espirituais em Cristo e a reconciliação de todos os povos em um só corpo." },
+      { day: 94, phase: 3, title: "Efésios 4–6", reflection: "A nova natureza, a harmonia no lar e a armadura de Deus para permanecer firme." },
+      { day: 95, phase: 3, title: "Filipenses 1–4", reflection: "Alegria no Senhor em qualquer circunstância e a mente humilde de Cristo." },
+      { day: 96, phase: 3, title: "Colossenses 1–4", reflection: "A supremacia absoluta de Cristo sobre toda a criação e a vida enraizada nele." },
+      { day: 97, phase: 3, title: "1 Tessalonicenses 1–5", reflection: "Fé ativa, santificação diária e consolo na esperança da volta de Jesus." },
+      { day: 98, phase: 3, title: "2 Tessalonicenses 1–3", reflection: "Perseverança na tribulação, sobriedade diante do futuro e dignidade no trabalho." },
+      { day: 99, phase: 3, title: "1 Timóteo 1–3", reflection: "A sã doutrina que produz amor, a oração pela sociedade e o caráter da liderança." },
+      { day: 100, phase: 3, title: "1 Timóteo 4–6", reflection: "Exercitar-se na piedade, cuidar dos necessitados e contentamento com o que se tem." },
+      { day: 101, phase: 3, title: "2 Timóteo 1–4", reflection: "Manter a chama acesa, manejar bem a Palavra e combater o bom combate até o fim." },
+      { day: 102, phase: 3, title: "Tito 1–3; Filemom", reflection: "Boas obras que adornam o evangelho e a reconciliação fraterna em Cristo." },
+
+      // FASE 4: História de Israel na Terra, Reis e Profetas (Dias 103 a 210)
+      { day: 103, phase: 4, title: "Josué 1–4", reflection: "Coragem ancorada na Palavra, a fé de Raabe e a travessia do rio Jordão." },
+      { day: 104, phase: 4, title: "Josué 5–8", reflection: "A queda de Jericó pela obediência e a lição de Ai sobre a integridade do povo." },
+      { day: 105, phase: 4, title: "Josué 9–12", reflection: "O engano dos gibeonitas e as campanhas de conquista sob o auxílio de Deus." },
+      { day: 106, phase: 4, title: "Josué 13–17", reflection: "A partilha da herança entre as tribos e a perseverança fiel de Calebe." },
+      { day: 107, phase: 4, title: "Josué 18–21", reflection: "A conclusão da distribuição das terras e o cumprimento de todas as promessas." },
+      { day: 108, phase: 4, title: "Josué 22–24", reflection: "A renovação da aliança em Siquém: 'Eu e a minha família serviremos ao Senhor'." },
+      { day: 109, phase: 4, title: "Juízes 1–3", reflection: "O ciclo de infidelidade, opressão, clamor e libertação por meio dos juízes." },
+      { day: 110, phase: 4, title: "Juízes 4–6", reflection: "Débora e Baraque celebram a vitória; o chamado de Gideão em meio ao medo." },
+      { day: 111, phase: 4, title: "Juízes 7–9", reflection: "A vitória com trezentos homens para que a glória pertença somente a Deus." },
+      { day: 112, phase: 4, title: "Juízes 10–12", reflection: "O arrependimento sincero do povo e a história trágica do voto de Jefté." },
+      { day: 113, phase: 4, title: "Juízes 13–16", reflection: "Sansão: dons extraordinários comprometidos pela falta de domínio próprio." },
+      { day: 114, phase: 4, title: "Juízes 17–21", reflection: "A decadência moral e espiritual quando 'cada um fazia o que achava certo'." },
+      { day: 115, phase: 4, title: "Rute 1–4", reflection: "Lealdade, redenção e graça nos dias dos juízes, preparando a linhagem de Davi." },
+      { day: 116, phase: 4, title: "1 Samuel 1–4", reflection: "A oração de Ana, o chamado do jovem Samuel e a perda da arca da aliança." },
+      { day: 117, phase: 4, title: "1 Samuel 5–8", reflection: "A santidade de Deus entre os filisteus e o pedido de Israel por um rei humano." },
+      { day: 118, phase: 4, title: "1 Samuel 9–12", reflection: "A unção de Saul e o discurso de despedida de Samuel exortando à fidelidade." },
+      { day: 119, phase: 4, title: "1 Samuel 13–15", reflection: "A desobediência de Saul: obedecer é melhor do que oferecer sacrifícios." },
+      { day: 120, phase: 4, title: "1 Samuel 16–18", reflection: "Deus vê o coração e unge Davi; a vitória sobre Golias e a amizade com Jônatas." },
+      { day: 121, phase: 4, title: "1 Samuel 19–22", reflection: "Davi perseguido por Saul aprende a depender do refúgio de Deus no deserto." },
+      { day: 122, phase: 4, title: "1 Samuel 23–26", reflection: "Davi poupa a vida de Saul duas vezes, recusando-se a fazer justiça com as próprias mãos." },
+      { day: 123, phase: 4, title: "1 Samuel 27–31", reflection: "Davi fortalece-se no Senhor em Ziclague; a queda trágica de Saul no monte Gilboa." },
+      { day: 124, phase: 4, title: "2 Samuel 1–4", reflection: "O lamento de Davi por Saul e Jônatas e sua coroação inicial em Hebrom." },
+      { day: 125, phase: 4, title: "2 Samuel 5–8", reflection: "Davi rei sobre todo o Israel, a chegada da arca a Jerusalém e a aliança davídica." },
+      { day: 126, phase: 4, title: "2 Samuel 9–12", reflection: "A bondade para com Mefibosete, o pecado com Bate-Seba e o arrependimento de Davi." },
+      { day: 127, phase: 4, title: "2 Samuel 13–15", reflection: "Crises na família de Davi e a conspiração de Absalão obrigando o rei a fugir." },
+      { day: 128, phase: 4, title: "2 Samuel 16–19", reflection: "Humildade diante das afrontas, a morte de Absalão e o retorno de Davi ao trono." },
+      { day: 129, phase: 4, title: "2 Samuel 20–24", reflection: "O cântico de livramento de Davi e a compra da eira de Araúna para o altar." },
+      { day: 130, phase: 4, title: "1 Reis 1–4", reflection: "Salomão assume o trono e pede a Deus um coração sábio para governar com justiça." },
+      { day: 131, phase: 4, title: "1 Reis 5–8", reflection: "A construção e a dedicação do templo em Jerusalém; a glória do Senhor enche a casa." },
+      { day: 132, phase: 4, title: "1 Reis 9–11", reflection: "O esplendor do reino e o declínio espiritual de Salomão ao desviar seu coração." },
+      { day: 133, phase: 4, title: "1 Reis 12–14", reflection: "A divisão do reino entre Israel (Norte) e Judá (Sul) e a idolatria de Jeroboão." },
+      { day: 134, phase: 4, title: "1 Reis 15–18", reflection: "O surgimento do profeta Elias e o confronto decisivo no monte Carmelo." },
+      { day: 135, phase: 4, title: "1 Reis 19–22", reflection: "Deus restaura Elias na brisa suave e julga a injustiça do rei Acabe." },
+      { day: 136, phase: 4, title: "2 Reis 1–4", reflection: "Elias é levado ao céu e Eliseu inicia seu ministério de sinais de graça e provisão." },
+      { day: 137, phase: 4, title: "2 Reis 5–8", reflection: "A cura de Naamã e a proteção invisível de Deus cercando os que confiam nele." },
+      { day: 138, phase: 4, title: "2 Reis 9–12", reflection: "O juízo sobre a casa de Acabe e a preservação da linhagem real de Davi em Judá." },
+      { day: 139, phase: 4, title: "2 Reis 13–16", reflection: "A morte de Eliseu e o agravamento da infidelidade nos dois reinos." },
+      { day: 140, phase: 4, title: "2 Reis 17–20", reflection: "A queda do Reino do Norte (Samaria) e a fé do rei Ezequias diante da Assíria." },
+      { day: 141, phase: 4, title: "2 Reis 21–25", reflection: "A reforma de Josias, a queda de Jerusalém e o exílio para a Babilônia." },
+      { day: 142, phase: 4, title: "Isaías 1–4", reflection: "Chamado ao arrependimento genuíno e a visão da paz futura em Sião." },
+      { day: 143, phase: 4, title: "Isaías 5–8", reflection: "A visão da santidade de Deus no templo e o envio de Isaías ('Eis-me aqui')." },
+      { day: 144, phase: 4, title: "Isaías 9–12", reflection: "A promessa do Príncipe da Paz e do rebento do tronco de Jessé." },
+      { day: 145, phase: 4, title: "Isaías 13–17", reflection: "A soberania de Deus sobre os impérios e as nações vizinhas." },
+      { day: 146, phase: 4, title: "Isaías 18–22", reflection: "Alerta contra buscar segurança em alianças humanas em vez de confiar no Senhor." },
+      { day: 147, phase: 4, title: "Isaías 23–27", reflection: "Paz perfeita para quem confia em Deus e a vitória final sobre a morte." },
+      { day: 148, phase: 4, title: "Isaías 28–31", reflection: "A pedra angular preciosa em Sião; força encontrada na quietude e na confiança." },
+      { day: 149, phase: 4, title: "Isaías 32–35", reflection: "O reinado de justiça e a alegria do deserto florescendo para os redimidos." },
+      { day: 150, phase: 4, title: "Isaías 36–39", reflection: "O livramento de Jerusalém na oração de Ezequias e a transição para a era babilônica." },
+      { day: 151, phase: 4, title: "Isaías 40–43", reflection: "'Consolem o meu povo': a grandeza incomparável do Criador que renova as forças." },
+      { day: 152, phase: 4, title: "Isaías 44–48", reflection: "A nulidade dos ídolos diante do único Deus que anuncia o fim desde o princípio." },
+      { day: 153, phase: 4, title: "Isaías 49–53", reflection: "O Servo Sofredor ferido pelas nossas transgressões para nos trazer paz." },
+      { day: 154, phase: 4, title: "Isaías 54–58", reflection: "O convite gratuito às águas da salvação e o jejum que agrada a Deus (justiça)." },
+      { day: 155, phase: 4, title: "Isaías 59–62", reflection: "O Redentor vem a Sião; boas-novas aos pobres e restauração de esperança." },
+      { day: 156, phase: 4, title: "Isaías 63–66", reflection: "Oração pela misericórdia de Deus e a promessa de novos céus e nova terra." },
+      { day: 157, phase: 4, title: "Jeremias 1–4", reflection: "O chamado de Jeremias e o lamento de Deus pelo abandono de sua fonte de água viva." },
+      { day: 158, phase: 4, title: "Jeremias 5–8", reflection: "O engano da falsa segurança religiosa sem transformação de vida." },
+      { day: 159, phase: 4, title: "Jeremias 9–12", reflection: "Gloriar-se em conhecer o Senhor que age com lealdade, justiça e retidão." },
+      { day: 160, phase: 4, title: "Jeremias 13–16", reflection: "Sinais proféticos da seca e da restauração futura das nações." },
+      { day: 161, phase: 4, title: "Jeremias 17–20", reflection: "Bendito o que confia no Senhor; a lição na casa do oleiro e os desabafos do profeta." },
+      { day: 162, phase: 4, title: "Jeremias 21–24", reflection: "Denúncia contra pastores infiéis e promessa do Renovo justo de Davi." },
+      { day: 163, phase: 4, title: "Jeremias 25–28", reflection: "Os setenta anos do exílio anunciados e o confronto com falsos profetas." },
+      { day: 164, phase: 4, title: "Jeremias 29–31", reflection: "Planos de paz e esperança no exílio e a promessa da Nova Aliança escrita no coração." },
+      { day: 165, phase: 4, title: "Jeremias 32–35", reflection: "Jeremias compra um campo como ato de fé no futuro retorno do povo à terra." },
+      { day: 166, phase: 4, title: "Jeremias 36–39", reflection: "O rolo queimado pelo rei e reescrito; a fiel proteção a Jeremias na queda da cidade." },
+      { day: 167, phase: 4, title: "Jeremias 40–43", reflection: "O remanescente em Judá recusa o conselho de Deus e foge para o Egito." },
+      { day: 168, phase: 4, title: "Jeremias 44–48", reflection: "Advertências contra a idolatria e palavras proféticas sobre as nações vizinhas." },
+      { day: 169, phase: 4, title: "Jeremias 49–52", reflection: "O juízo sobre a Babilônia e o registro histórico da destruição e esperança." },
+      { day: 170, phase: 4, title: "Lamentações 1–5", reflection: "O luto por Jerusalém e a esperança firme: as misericórdias do Senhor se renovam a cada manhã." },
+      { day: 171, phase: 4, title: "Ezequiel 1–4", reflection: "A visão da glória de Deus junto ao rio Quebar e o chamado de Ezequiel como atalaia." },
+      { day: 172, phase: 4, title: "Ezequiel 5–8", reflection: "O juízo sobre a infidelidade e a revelação das abominações ocultas no templo." },
+      { day: 173, phase: 4, title: "Ezequiel 9–12", reflection: "A glória do Senhor retira-se gradualmente do templo profanado." },
+      { day: 174, phase: 4, title: "Ezequiel 13–16", reflection: "A história de amor gratuito de Deus por Jerusalém e o chamado ao arrependimento." },
+      { day: 175, phase: 4, title: "Ezequiel 17–20", reflection: "Responsabilidade individual diante de Deus: o Senhor não tem prazer na morte do ímpio." },
+      { day: 176, phase: 4, title: "Ezequiel 21–24", reflection: "O cerco final de Jerusalém e a obediência custosa do profeta como sinal." },
+      { day: 177, phase: 4, title: "Ezequiel 25–28", reflection: "Profecias contra o orgulho das nações que celebraram a queda de Judá." },
+      { day: 178, phase: 4, title: "Ezequiel 29–32", reflection: "O juízo sobre o Egito mostrando que nenhum poder humano substitui a Deus." },
+      { day: 179, phase: 4, title: "Ezequiel 33–36", reflection: "O próprio Deus promete pastorear suas ovelhas e dar um novo coração e um novo espírito." },
+      { day: 180, phase: 4, title: "Ezequiel 37–39", reflection: "O vale de ossos secos ganha vida pelo Espírito de Deus; a restauração de Israel." },
+      { day: 181, phase: 4, title: "Ezequiel 40–44", reflection: "A visão do novo templo e o retorno da glória do Senhor para habitar com seu povo." },
+      { day: 182, phase: 4, title: "Ezequiel 45–48", reflection: "O rio de águas purificadoras que flui do santuário levando vida por onde passa." },
+      { day: 183, phase: 4, title: "Daniel 1–3", reflection: "Fidelidade na Babilônia, o sonho da estátua e o livramento na fornalha ardente." },
+      { day: 184, phase: 4, title: "Daniel 4–6", reflection: "O Altíssimo domina sobre os reinos humanos; Daniel é preservado na cova dos leões." },
+      { day: 185, phase: 4, title: "Daniel 7–9", reflection: "A visão do Filho do Homem e a oração de confissão de Daniel pelo seu povo." },
+      { day: 186, phase: 4, title: "Daniel 10–12", reflection: "Conflitos espirituais, perseverança nos tempos difíceis e a ressurreição final." },
+      { day: 187, phase: 4, title: "Oseias 1–5", reflection: "O amor fiel e perseverante de Deus diante da infidelidade espiritual de Israel." },
+      { day: 188, phase: 4, title: "Oseias 6–10", reflection: "'Misericórdia quero, e não sacrifício, e conhecimento de Deus mais do que holocaustos'." },
+      { day: 189, phase: 4, title: "Oseias 11–14", reflection: "A compaixão paternal de Deus e a promessa de cura para os que voltam a Ele." },
+      { day: 190, phase: 4, title: "Joel 1–3", reflection: "Rasguem o coração e não as vestes; a promessa do derramamento do Espírito." },
+      { day: 191, phase: 4, title: "Amós 1–5", reflection: "Deus exige justiça social e retidão verdadeira em vez de culto vazio." },
+      { day: 192, phase: 4, title: "Amós 6–9", reflection: "O prumo da justiça de Deus e a promessa de restauração do tabernáculo de Davi." },
+      { day: 193, phase: 4, title: "Obadias; Jonas 1–4", reflection: "A soberania de Deus sobre o orgulho e sua misericórdia sem fronteiras até para Nínive." },
+      { day: 194, phase: 4, title: "Miqueias 1–4", reflection: "Denúncia contra a opressão e a promessa de paz quando as nações buscarem o Senhor." },
+      { day: 195, phase: 4, title: "Miqueias 5–7", reflection: "O governante nascido em Belém; praticar a justiça, amar a fidelidade e andar humildemente." },
+      { day: 196, phase: 4, title: "Naum 1–3; Habacuque 1–3", reflection: "O Senhor é bom e refúgio na angústia; o justo viverá pela sua fé e se alegrará em Deus." },
+      { day: 197, phase: 4, title: "Sofonias 1–3", reflection: "O dia do Senhor purifica o povo e Deus se alegra com cânticos sobre os remidos." },
+      { day: 198, phase: 4, title: "Esdras 1–4", reflection: "O decreto de Ciro, o retorno do exílio e a reconstrução do altar em Jerusalém." },
+      { day: 199, phase: 4, title: "Esdras 5–7", reflection: "A conclusão do templo e a chegada do escriba Esdras, dedicado a estudar e praticar a Lei." },
+      { day: 200, phase: 4, title: "Esdras 8–10", reflection: "Proteção na jornada pela oração e renovação da santidade da comunidade restaurada." },
+      { day: 201, phase: 4, title: "Neemias 1–4", reflection: "Oração e ação: Neemias mobiliza o povo para reconstruir os muros de Jerusalém." },
+      { day: 202, phase: 4, title: "Neemias 5–7", reflection: "Justiça econômica entre irmãos e perseverança diante das distrações dos adversários." },
+      { day: 203, phase: 4, title: "Neemias 8–10", reflection: "A leitura pública da Lei traz avivamento: 'A alegria do Senhor é a nossa força'." },
+      { day: 204, phase: 4, title: "Neemias 11–13", reflection: "A dedicação dos muros e a vigilância contínua para manter a fidelidade a Deus." },
+      { day: 205, phase: 4, title: "Ester 1–5", reflection: "A providência oculta de Deus colocando Ester no palácio 'para um momento como este'." },
+      { day: 206, phase: 4, title: "Ester 6–10", reflection: "A reviravolta providencial e o livramento do povo preservado na diáspora." },
+      { day: 207, phase: 4, title: "Ageu 1–2; Zacarias 1–4", reflection: "Priorizar a casa de Deus: 'Não por força nem por violência, mas pelo meu Espírito'." },
+      { day: 208, phase: 4, title: "Zacarias 5–9", reflection: "Chamado à justiça e misericórdia e a profecia do Rei humilde montado num jumentinho." },
+      { day: 209, phase: 4, title: "Zacarias 10–14", reflection: "Uma fonte aberta para purificação e o reinado final do Senhor sobre toda a terra." },
+      { day: 210, phase: 4, title: "Malaquias 1–4", reflection: "Honrar a Deus com o melhor, fidelidade nas alianças e a promessa do Sol da Justiça." },
+
+      // FASE 5: Sabedoria, Poesia e Oração (Dias 211 a 264)
+      { day: 211, phase: 5, title: "Jó 1–4", reflection: "A integridade de Jó diante da perda repentina e o início do diálogo com seus amigos." },
+      { day: 212, phase: 5, title: "Jó 5–8", reflection: "A dor profunda de Jó e as tentativas limitadas dos amigos de explicar o sofrimento." },
+      { day: 213, phase: 5, title: "Jó 9–12", reflection: "O anseio por um mediador entre o ser humano e Deus em meio à perplexidade." },
+      { day: 214, phase: 5, title: "Jó 13–16", reflection: "'Ainda que Ele me mate, nele esperarei': a fé que se agarra a Deus mesmo sem respostas." },
+      { day: 215, phase: 5, title: "Jó 17–20", reflection: "'Eu sei que o meu Redentor vive': um vislumbre de esperança além da sepultura." },
+      { day: 216, phase: 5, title: "Jó 21–24", reflection: "A realidade complexa do mundo onde nem sempre os bons prosperam imediatamente." },
+      { day: 217, phase: 5, title: "Jó 25–28", reflection: "O hino à sabedoria: o temor do Senhor é a verdadeira sabedoria." },
+      { day: 218, phase: 5, title: "Jó 29–32", reflection: "A defesa final de Jó sobre sua vida íntegra e a intervenção do jovem Eliú." },
+      { day: 219, phase: 5, title: "Jó 33–37", reflection: "Eliú aponta para a majestade do Criador que educa e fala ao ser humano." },
+      { day: 220, phase: 5, title: "Jó 38–42", reflection: "Deus responde do meio da tempestade; humildade, encontro pessoal e restauração." },
+      { day: 221, phase: 5, title: "Salmos 1–6", reflection: "Dois caminhos diante da Palavra, o reinado do Messias e orações de confiança." },
+      { day: 222, phase: 5, title: "Salmos 7–12", reflection: "A dignidade humana sob o céu estrelado (Salmo 8) e o refúgio para o oprimido." },
+      { day: 223, phase: 5, title: "Salmos 13–18", reflection: "Do clamor 'Até quando?' ao louvor ao Senhor que é rocha, fortaleza e libertador." },
+      { day: 224, phase: 5, title: "Salmos 19–22", reflection: "A revelação de Deus na criação e na Palavra, e o clamor profético da cruz (Salmo 22)." },
+      { day: 225, phase: 5, title: "Salmos 23–27", reflection: "O Senhor é o meu pastor; buscar a face de Deus como desejo principal da vida." },
+      { day: 226, phase: 5, title: "Salmos 28–32", reflection: "A alegria do perdão (Salmo 32) e a paz na tempestade sob a voz soberana de Deus." },
+      { day: 227, phase: 5, title: "Salmos 33–36", reflection: "'Provem e vejam como o Senhor é bom' (Salmo 34): o cuidado para com os quebrantados." },
+      { day: 228, phase: 5, title: "Salmos 37–40", reflection: "Entregar o caminho ao Senhor e esperar nele com paciência e firmeza." },
+      { day: 229, phase: 5, title: "Salmos 41–45", reflection: "A sede da alma pelo Deus vivo (Salmo 42) e a esperança que vence o abatimento." },
+      { day: 230, phase: 5, title: "Salmos 46–50", reflection: "'Aquietai-vos e sabei que eu sou Deus': nosso refúgio e fortaleza bem presente." },
+      { day: 231, phase: 5, title: "Salmos 51–55", reflection: "Oração de arrependimento genuíno: 'Cria em mim um coração puro, ó Deus'." },
+      { day: 232, phase: 5, title: "Salmos 56–60", reflection: "'Quando eu tiver medo, confiarei em ti': segurança à sombra das asas de Deus." },
+      { day: 233, phase: 5, title: "Salmos 61–65", reflection: "Somente em Deus a alma descansa; o amor do Senhor é melhor do que a própria vida." },
+      { day: 234, phase: 5, title: "Salmos 66–69", reflection: "Louvor entre todas as nações e clamores sinceros nas águas profundas da provação." },
+      { day: 235, phase: 5, title: "Salmos 70–73", reflection: "Perspectiva renovada no santuário (Salmo 73): Deus é a porção eterna do coração." },
+      { day: 236, phase: 5, title: "Salmos 74–78", reflection: "Recordar os feitos antigos de Deus para transmitir fé às próximas gerações." },
+      { day: 237, phase: 5, title: "Salmos 79–83", reflection: "Súplica pela restauração do povo: 'Faze resplandecer o teu rosto e seremos salvos'." },
+      { day: 238, phase: 5, title: "Salmos 84–88", reflection: "Alegria nos átrios do Senhor (Salmo 84) e oração honesta mesmo na escuridão." },
+      { day: 239, phase: 5, title: "Salmos 89–92", reflection: "Deus é o nosso lar de geração em geração (Salmo 90); ensina-nos a contar nossos dias." },
+      { day: 240, phase: 5, title: "Salmos 93–98", reflection: "O Senhor reina com majestade: cantem ao Senhor um cântico novo por suas maravilhas." },
+      { day: 241, phase: 5, title: "Salmos 99–103", reflection: "'Bendize, ó minha alma, ao Senhor, e não te esqueças de nenhum de seus benefícios'." },
+      { day: 242, phase: 5, title: "Salmos 104–106", reflection: "Admiração pela sabedoria de Deus na natureza e gratidão por sua fidelidade histórica." },
+      { day: 243, phase: 5, title: "Salmos 107–111", reflection: "Os resgatados do Senhor contam como Ele acalma tempestades e sacia os sedentos." },
+      { day: 244, phase: 5, title: "Salmos 112–118", reflection: "'Este é o dia que o Senhor fez; regozijemo-nos e alegremo-nos nele' (Salmo 118)." },
+      { day: 245, phase: 5, title: "Salmo 119:1–88", reflection: "O amor pela Palavra de Deus como lâmpada para os pés e luz para o caminho (parte 1)." },
+      { day: 246, phase: 5, title: "Salmo 119:89–176", reflection: "A Palavra eterna que sustenta na aflição e traz paz aos que a amam (parte 2)." },
+      { day: 247, phase: 5, title: "Salmos 120–127", reflection: "Cânticos de romagem: 'O meu socorro vem do Senhor, que fez os céus e a terra'." },
+      { day: 248, phase: 5, title: "Salmos 128–134", reflection: "Bênção no lar, esperança na redenção de Deus e a beleza da união entre irmãos." },
+      { day: 249, phase: 5, title: "Salmos 135–139", reflection: "'Sonda-me, ó Deus, e conhece o meu coração' (Salmo 139): intimidade e presença divina." },
+      { day: 250, phase: 5, title: "Salmos 140–145", reflection: "O Senhor está perto de todos os que o invocam em verdade e sustenta os que caem." },
+      { day: 251, phase: 5, title: "Salmos 146–150", reflection: "A grande sinfonia final de louvor: 'Tudo o que tem vida louve o Senhor!'." },
+      { day: 252, phase: 5, title: "Provérbios 1–4", reflection: "O temor do Senhor é o princípio do saber; guardar o coração acima de tudo." },
+      { day: 253, phase: 5, title: "Provérbios 5–8", reflection: "Fidelidade no casamento, diligência no trabalho e o convite da Sabedoria." },
+      { day: 254, phase: 5, title: "Provérbios 9–12", reflection: "O contraste entre o caminho dos sábios e dos insensatos; o poder das palavras." },
+      { day: 255, phase: 5, title: "Provérbios 13–16", reflection: "A resposta branda desvia o furor; o ser humano planeja, mas o Senhor dirige os passos." },
+      { day: 256, phase: 5, title: "Provérbios 17–20", reflection: "O amigo ama em todos os momentos; integridade vale mais que riquezas." },
+      { day: 257, phase: 5, title: "Provérbios 21–24", reflection: "Justiça, domínio próprio e prudência diante dos desafios da vida em sociedade." },
+      { day: 258, phase: 5, title: "Provérbios 25–28", reflection: "Como o ferro afia o ferro, assim uma pessoa afia a outra; humildade e confissão." },
+      { day: 259, phase: 5, title: "Provérbios 29–31", reflection: "Defesa dos necessitados e o retrato da mulher virtuosa que teme ao Senhor." },
+      { day: 260, phase: 5, title: "Eclesiastes 1–4", reflection: "A busca por sentido 'debaixo do sol'; há um tempo determinado para cada propósito." },
+      { day: 261, phase: 5, title: "Eclesiastes 5–8", reflection: "Reverência diante de Deus, contentamento com as dádivas simples e sabedoria na vida." },
+      { day: 262, phase: 5, title: "Eclesiastes 9–12", reflection: "Lembrar-se do Criador na juventude; a conclusão de tudo: temer a Deus e guardar seus mandamentos." },
+      { day: 263, phase: 5, title: "Cantares 1–4", reflection: "A beleza, a ternura e a celebração do amor conjugal como dom de Deus." },
+      { day: 264, phase: 5, title: "Cantares 5–8", reflection: "A força e a fidelidade do amor dedicado que muitas águas não podem apagar." },
+
+      // FASE 6: Cartas Gerais, Leis Pendentes e a Consumação (Dias 265 a 365)
+      { day: 265, phase: 6, title: "Hebreus 1–4", reflection: "Jesus superior aos anjos e a Moisés; achegar-nos com confiança ao trono da graça." },
+      { day: 266, phase: 6, title: "Hebreus 5–7", reflection: "Cristo, nosso Sumo Sacerdote eterno que intercede continuamente por nós." },
+      { day: 267, phase: 6, title: "Hebreus 8–10", reflection: "O sacrifício único e perfeito de Cristo que abre o novo e vivo caminho até Deus." },
+      { day: 268, phase: 6, title: "Hebreus 11–13", reflection: "A galeria dos heróis da fé e o chamado a correr com perseverança olhando para Jesus." },
+      { day: 269, phase: 6, title: "Êxodo 25–28", reflection: "O projeto do tabernáculo: Deus deseja habitar no meio do seu povo redimido." },
+      { day: 270, phase: 6, title: "Êxodo 29–32", reflection: "A consagração sacerdotal, o pecado do bezerro de ouro e a intercessão de Moisés." },
+      { day: 271, phase: 6, title: "Êxodo 33–36", reflection: "A revelação da misericórdia de Deus e a generosidade do povo na construção do santuário." },
+      { day: 272, phase: 6, title: "Êxodo 37–40", reflection: "A conclusão da obra segundo o modelo divino e a glória do Senhor enchendo o tabernáculo." },
+      { day: 273, phase: 6, title: "Levítico 1–4", reflection: "As ofertas voluntárias de comunhão e as ofertas pelo pecado apontando para o perdão." },
+      { day: 274, phase: 6, title: "Levítico 5–7", reflection: "Restituição pela culpa e instruções para uma adoração reverente." },
+      { day: 275, phase: 6, title: "Levítico 8–10", reflection: "A consagração de Arão e o alerta sobre aproximar-se da santidade de Deus com seriedade." },
+      { day: 276, phase: 6, title: "Levítico 11–13", reflection: "A distinção entre puro e impuro ensinando o povo a viver separado para Deus." },
+      { day: 277, phase: 6, title: "Levítico 14–16", reflection: "A purificação do leproso e o Dia da Expiação: o perdão anual de todo o povo." },
+      { day: 278, phase: 6, title: "Levítico 17–19", reflection: "'Sejam santos porque eu sou santo': justiça ética e amar o próximo como a si mesmo." },
+      { day: 279, phase: 6, title: "Levítico 20–23", reflection: "Integridade familiar e o calendário anual das festas sagradas de memória e alegria." },
+      { day: 280, phase: 6, title: "Levítico 24–27", reflection: "O Ano do Jubileu: liberdade, perdão de dívidas e restauração da terra como dom de Deus." },
+      { day: 281, phase: 6, title: "Tiago 1–3", reflection: "A fé que se comprova nas obras de amor, paciência nas provações e domínio da língua." },
+      { day: 282, phase: 6, title: "Tiago 4–5", reflection: "Submeter-se a Deus com humildade, paciência na espera e o poder da oração do justo." },
+      { day: 283, phase: 6, title: "1 Pedro 1–3", reflection: "A esperança viva na ressurreição; povo escolhido para proclamar as virtudes de Deus." },
+      { day: 284, phase: 6, title: "1 Pedro 4–5", reflection: "Lançar sobre Deus toda ansiedade porque Ele tem cuidado de nós; firmeza na graça." },
+      { day: 285, phase: 6, title: "2 Pedro 1–3", reflection: "Crescer na graça e no conhecimento de Cristo; a paciência de Deus aguardando o arrependimento." },
+      { day: 286, phase: 6, title: "1 João 1–3", reflection: "Andar na luz, confessar os pecados e experimentar o amor do Pai que nos chama filhos." },
+      { day: 287, phase: 6, title: "1 João 4–5; 2 e 3 João; Judas", reflection: "'Deus é amor': amar uns aos outros, caminhar na verdade e guardar-se na fé." },
+      { day: 288, phase: 6, title: "1 Crônicas 1–5", reflection: "As genealogias desde Adão mostrando a fidelidade de Deus através das gerações." },
+      { day: 289, phase: 6, title: "1 Crônicas 6–9", reflection: "A linhagem sacerdotal, os músicos do templo e o retorno dos exilados à terra." },
+      { day: 290, phase: 6, title: "1 Crônicas 10–13", reflection: "O reinado de Davi e o desejo sincero de trazer a arca da presença de Deus ao centro." },
+      { day: 291, phase: 6, title: "1 Crônicas 14–17", reflection: "A celebração com música e louvor diante da arca e a promessa eterna à casa de Davi." },
+      { day: 292, phase: 6, title: "1 Crônicas 18–21", reflection: "Vitórias sob a proteção de Deus e a misericórdia no altar da eira de Araúna." },
+      { day: 293, phase: 6, title: "1 Crônicas 22–25", reflection: "Os preparativos de Davi para o templo e a organização dos levitas para o louvor." },
+      { day: 294, phase: 6, title: "1 Crônicas 26–29", reflection: "A oração de gratidão de Davi: 'Tudo vem de ti, e do que é teu te damos'." },
+      { day: 295, phase: 6, title: "2 Crônicas 1–4", reflection: "A sabedoria de Salomão e a edificação detalhada do templo em Jerusalém." },
+      { day: 296, phase: 6, title: "2 Crônicas 5–8", reflection: "'Se o meu povo se humilhar e orar...': a promessa de perdão e cura da terra." },
+      { day: 297, phase: 6, title: "2 Crônicas 9–12", reflection: "A visita da rainha de Sabá e a lição da humildade diante da disciplina de Deus." },
+      { day: 298, phase: 6, title: "2 Crônicas 13–16", reflection: "A reforma de Asa: os olhos do Senhor passam por toda a terra para fortalecer os fiéis." },
+      { day: 299, phase: 6, title: "2 Crônicas 17–20", reflection: "A oração de Josafá na crise: 'Não sabemos o que fazer, mas os nossos olhos estão em ti'." },
+      { day: 300, phase: 6, title: "2 Crônicas 21–24", reflection: "A preservação miraculosa do jovem rei Joás e a restauração do templo." },
+      { day: 301, phase: 6, title: "2 Crônicas 25–28", reflection: "Os perigos do orgulho após o sucesso e a compaixão mesmo em meio ao conflito." },
+      { day: 302, phase: 6, title: "2 Crônicas 29–32", reflection: "A grande Páscoa de avivamento celebrada no reinado de Ezequias." },
+      { day: 303, phase: 6, title: "2 Crônicas 33–36", reflection: "O arrependimento de Manassés, a reforma de Josias e o decreto de esperança de Ciro." },
+      { day: 304, phase: 6, title: "Apocalipse 1–3", reflection: "A visão do Cristo glorificado e as cartas às sete igrejas chamando à fidelidade." },
+      { day: 305, phase: 6, title: "Apocalipse 4–6", reflection: "A adoração ao redor do trono de Deus e do Cordeiro digno de abrir o livro da história." },
+      { day: 306, phase: 6, title: "Apocalipse 7–9", reflection: "A multidão incontável de todas as nações lavada no sangue do Cordeiro." },
+      { day: 307, phase: 6, title: "Apocalipse 10–12", reflection: "A testemunha fiel da Igreja e a vitória sobre o acusador pelo sangue do Cordeiro." },
+      { day: 308, phase: 6, title: "Apocalipse 13–15", reflection: "Perseverança dos santos e o cântico de Moisés e do Cordeiro celebrando a justiça de Deus." },
+      { day: 309, phase: 6, title: "Apocalipse 16–18", reflection: "A queda definitiva dos sistemas de opressão e idolatria contrários a Deus." },
+      { day: 310, phase: 6, title: "Apocalipse 19–20", reflection: "As bodas do Cordeiro, o retorno triunfante de Cristo e o juízo final." },
+      { day: 311, phase: 6, title: "Apocalipse 21–22", reflection: "Novos céus e nova terra: Deus enxugará toda lágrima e habitará conosco para sempre." },
+
+      // DIAS FINAIS DE REVISÃO CONSOLIDADA (Dias 312 a 365 — completando o ciclo anual de 365 dias)
+      { day: 312, phase: 6, title: "Revisão: Gênesis 1–2", reflection: "Consolidação Fase 1: Contemplar o propósito original do Criador e a beleza da criação." },
+      { day: 313, phase: 6, title: "Revisão: Gênesis 3; 12", reflection: "Consolidação Fase 1: Da queda no Éden à promessa de bênção universal por meio de Abraão." },
+      { day: 314, phase: 6, title: "Revisão: Gênesis 15; 22", reflection: "Consolidação Fase 1: A fé creditada como justiça e a provisão fiel do Senhor no monte." },
+      { day: 315, phase: 6, title: "Revisão: Gênesis 45; 50", reflection: "Consolidação Fase 1: O perdão reconciliador de José e a soberania de Deus sobre o mal." },
+      { day: 316, phase: 6, title: "Revisão: Êxodo 3; 12", reflection: "Consolidação Fase 1: O Deus que ouve o clamor do seu povo e o resgata pelo cordeiro pascal." },
+      { day: 317, phase: 6, title: "Revisão: Êxodo 19–20", reflection: "Consolidação Fase 1: A identidade de povo escolhido e os fundamentos éticos da aliança." },
+      { day: 318, phase: 6, title: "Revisão: Números 14; 21", reflection: "Consolidação Fase 1: Confiar nas promessas de Deus e olhar com fé para a cura providenciada." },
+      { day: 319, phase: 6, title: "Revisão: Deuteronômio 6; 8", reflection: "Consolidação Fase 1: Amar o Senhor de todo o coração e nunca esquecer sua bondade." },
+      { day: 320, phase: 6, title: "Revisão: Deuteronômio 30", reflection: "Consolidação Fase 1: Escolher a vida amando o Senhor, ouvindo sua voz e apegando-se a Ele." },
+      { day: 321, phase: 6, title: "Revisão: Lucas 1–2", reflection: "Consolidação Fase 2: A encarnação do Salvador e o cumprimento das promessas em humildade." },
+      { day: 322, phase: 6, title: "Revisão: Lucas 15", reflection: "Consolidação Fase 2: O coração acolhedor do Pai que celebra cada filho que volta para casa." },
+      { day: 323, phase: 6, title: "Revisão: Lucas 24", reflection: "Consolidação Fase 2: Cristo ressuscitado abrindo o entendimento para todas as Escrituras." },
+      { day: 324, phase: 6, title: "Revisão: Marcos 10:35–45", reflection: "Consolidação Fase 2: Liderança como serviço humilde seguindo o exemplo do Filho do Homem." },
+      { day: 325, phase: 6, title: "Revisão: João 1; 3", reflection: "Consolidação Fase 2: A graça e a verdade reveladas em Cristo e o novo nascimento pelo Espírito." },
+      { day: 326, phase: 6, title: "Revisão: João 14–15", reflection: "Consolidação Fase 2: Jesus como o Caminho, a Verdade e a Vida; permanecer na videira." },
+      { day: 327, phase: 6, title: "Revisão: João 17; 20", reflection: "Consolidação Fase 2: A oração sacerdotal pela unidade e a paz do Cristo ressuscitado." },
+      { day: 328, phase: 6, title: "Revisão: Mateus 5", reflection: "Consolidação Fase 2: As bem-aventuranças e o chamado para ser sal da terra e luz do mundo." },
+      { day: 329, phase: 6, title: "Revisão: Mateus 6–7", reflection: "Consolidação Fase 2: Buscar em primeiro lugar o Reino de Deus e edificar a vida sobre a rocha." },
+      { day: 330, phase: 6, title: "Revisão: Mateus 28", reflection: "Consolidação Fase 2: A presença contínua de Jesus todos os dias na missão de fazer discípulos." },
+      { day: 331, phase: 6, title: "Revisão: Atos 2", reflection: "Consolidação Fase 3: O derramamento do Espírito Santo e a vida comunitária da Igreja." },
+      { day: 332, phase: 6, title: "Revisão: Gálatas 2; 5", reflection: "Consolidação Fase 3: Crucificados com Cristo e guiados pelo fruto do Espírito em amor." },
+      { day: 333, phase: 6, title: "Revisão: Romanos 3; 5", reflection: "Consolidação Fase 3: Justificados gratuitamente pela graça e reconciliados com Deus em paz." },
+      { day: 334, phase: 6, title: "Revisão: Romanos 8", reflection: "Consolidação Fase 3: Nenhuma condenação em Cristo e a certeza inabalável do amor de Deus." },
+      { day: 335, phase: 6, title: "Revisão: Romanos 12", reflection: "Consolidação Fase 3: Mente renovada pela Palavra e amor prático sem fingimento." },
+      { day: 336, phase: 6, title: "Revisão: 1 Coríntios 13; 15", reflection: "Consolidação Fase 3: O amor que nunca perece e a vitória definitiva da ressurreição." },
+      { day: 337, phase: 6, title: "Revisão: 2 Coríntios 4–5", reflection: "Consolidação Fase 3: Nova criação em Cristo e o ministério da reconciliação." },
+      { day: 338, phase: 6, title: "Revisão: Efésios 1–2", reflection: "Consolidação Fase 3: Salvos pela graça mediante a fé para as boas obras preparadas por Deus." },
+      { day: 339, phase: 6, title: "Revisão: Filipenses 2; 4", reflection: "Consolidação Fase 3: A humildade de Cristo e a paz de Deus que guarda o coração em oração." },
+      { day: 340, phase: 6, title: "Revisão: Colossenses 1; 3", reflection: "Consolidação Fase 3: Cristo como tudo em todos e o revestir-se de compaixão e perdão." },
+      { day: 341, phase: 6, title: "Revisão: Josué 1; 24", reflection: "Consolidação Fase 4: Meditar na Palavra dia e noite e renovar a decisão de servir ao Senhor." },
+      { day: 342, phase: 6, title: "Revisão: 1 Samuel 16; 2 Samuel 7", reflection: "Consolidação Fase 4: Deus olha para o coração e estabelece um reino eterno na casa de Davi." },
+      { day: 343, phase: 6, title: "Revisão: 1 Reis 8; 19", reflection: "Consolidação Fase 4: A oração no templo e a voz suave de Deus restaurando seu servo." },
+      { day: 344, phase: 6, title: "Revisão: Isaías 6; 9", reflection: "Consolidação Fase 4: A santidade sublime do Senhor e o nascimento do Príncipe da Paz." },
+      { day: 345, phase: 6, title: "Revisão: Isaías 40", reflection: "Consolidação Fase 4: Os que esperam no Senhor renovam suas forças e voam como águias." },
+      { day: 346, phase: 6, title: "Revisão: Isaías 53; 55", reflection: "Consolidação Fase 4: O sacrifício redentor do Servo e o convite gratuito à misericórdia." },
+      { day: 347, phase: 6, title: "Revisão: Jeremias 29; 31", reflection: "Consolidação Fase 4: Buscar o Senhor de todo o coração e viver a Nova Aliança." },
+      { day: 348, phase: 6, title: "Revisão: Ezequiel 36–37", reflection: "Consolidação Fase 4: Coração novo, espírito novo e o sopro de vida sobre o vale seco." },
+      { day: 349, phase: 6, title: "Revisão: Daniel 3; 6", reflection: "Consolidação Fase 4: Fidelidade inabalável a Deus mesmo diante das maiores pressões." },
+      { day: 350, phase: 6, title: "Revisão: Miqueias 6:8; Habacuque 3", reflection: "Consolidação Fase 4: Praticar a justiça, amar a misericórdia e alegrar-se no Deus da salvação." },
+      { day: 351, phase: 6, title: "Revisão: Jó 38; 42", reflection: "Consolidação Fase 5: Humildade diante da sabedoria do Criador e restauração pela graça." },
+      { day: 352, phase: 6, title: "Revisão: Salmos 1; 8", reflection: "Consolidação Fase 5: Meditar na Palavra com prazer e admirar a majestade do Criador." },
+      { day: 353, phase: 6, title: "Revisão: Salmos 23; 27", reflection: "Consolidação Fase 5: O cuidado pastoral do Senhor e a confiança destemida em sua presença." },
+      { day: 354, phase: 6, title: "Revisão: Salmos 34; 46", reflection: "Consolidação Fase 5: Provar a bondade de Deus e aquietar o coração em seu refúgio seguro." },
+      { day: 355, phase: 6, title: "Revisão: Salmos 51; 103", reflection: "Consolidação Fase 5: Coração quebrantado, perdão completo e gratidão pelos benefícios de Deus." },
+      { day: 356, phase: 6, title: "Revisão: Salmos 90; 139", reflection: "Consolidação Fase 5: Sabedoria para viver nossos dias sob o olhar amoroso e onipresente de Deus." },
+      { day: 357, phase: 6, title: "Revisão: Salmo 119:1–32", reflection: "Consolidação Fase 5: Guardar a Palavra no coração para caminhar em integridade e alegria." },
+      { day: 358, phase: 6, title: "Revisão: Provérbios 3–4", reflection: "Consolidação Fase 5: Confiar no Senhor de todo o coração e guardar a fonte da vida." },
+      { day: 359, phase: 6, title: "Revisão: Eclesiastes 3; 12", reflection: "Consolidação Fase 5: Discernir o tempo de Deus para cada coisa e temê-lo acima de tudo." },
+      { day: 360, phase: 6, title: "Revisão: Salmos 145–150", reflection: "Consolidação Fase 5: Celebrar a bondade eterna de Deus com todo o fôlego de vida." },
+      { day: 361, phase: 6, title: "Revisão: Hebreus 11–12", reflection: "Consolidação Final: Correr com perseverança mantendo os olhos fixos em Jesus, autor da fé." },
+      { day: 362, phase: 6, title: "Revisão: Tiago 1; 1 Pedro 1", reflection: "Consolidação Final: Perseverança provada pela fé e esperança viva na herança incorruptível." },
+      { day: 363, phase: 6, title: "Revisão: 1 João 3–4", reflection: "Consolidação Final: Permanecer no amor de Deus que lança fora todo o medo." },
+      { day: 364, phase: 6, title: "Revisão: Apocalipse 4–5", reflection: "Consolidação Final: Unir-se ao cântico eterno de adoração ao Cordeiro que foi morto e venceu." },
+      { day: 365, phase: 6, title: "Revisão: Apocalipse 21–22", reflection: "Conclusão da Trajetória: 'Eis que faço novas todas as coisas! Vem, Senhor Jesus!'" }
+    ];
+
+    /**
+     * ESTADO DA APLICAÇÃO E PERSISTÊNCIA (LOCALSTORAGE)
+     */
+    const STORAGE_KEY = 'trajetoria_biblica_nvi_v1';
+
+    let appState = {
+      completed: {}, // { [dayNumber]: "YYYY-MM-DD" }
+      notes: {},     // { [dayNumber]: "texto da anotação" }
+      theme: 'light' // 'light' | 'dark'
+    };
+
+    let currentFilters = {
+      phase: 'all',
+      status: 'all',
+      search: ''
+    };
+
+    let activeModalDay = null;
+    let confirmCallback = null;
+
+    // Carregar estado do localStorage com tratamento de erro
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          appState = {
+            completed: parsed.completed && typeof parsed.completed === 'object' ? parsed.completed : {},
+            notes: parsed.notes && typeof parsed.notes === 'object' ? parsed.notes : {},
+            theme: parsed.theme === 'dark' ? 'dark' : 'light'
+          };
+        } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+          appState.theme = 'dark';
+        }
+      } catch (err) {
+        console.error('Erro ao carregar progresso salvo:', err);
+      }
+      applyTheme();
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (err) {
+        console.error('Erro ao salvar progresso:', err);
+        showToast('Aviso: Não foi possível salvar no armazenamento local.');
+      }
+    }
+
+    function applyTheme() {
+      const htmlEl = document.documentElement;
+      if (appState.theme === 'dark') {
+        htmlEl.classList.add('dark');
+      } else {
+        htmlEl.classList.remove('dark');
+      }
+    }
+
+    /**
+     * CÁLCULOS DE ESTATÍSTICAS E STREAK
+     */
+    function getTodayISO() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function calculateStreak() {
+      // Extrai datas únicas em que pelo menos 1 leitura foi concluída
+      const dates = Object.values(appState.completed)
+        .filter(val => typeof val === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(val));
+      if (dates.length === 0) return 0;
+
+      const uniqueDates = new Set(dates);
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+
+      const formatLocal = (dt) => {
+        const y = dt.getFullYear();
+        const m = String(dt.getMonth() + 1).padStart(2, '0');
+        const d = String(dt.getDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+      };
+
+      let cursor = new Date(today);
+      // Se ainda não leu hoje, verifica se leu ontem para manter a sequência ativa
+      if (!uniqueDates.has(formatLocal(cursor))) {
+        cursor.setDate(cursor.getDate() - 1);
+        if (!uniqueDates.has(formatLocal(cursor))) {
+          return 0;
+        }
+      }
+
+      let streak = 0;
+      while (uniqueDates.has(formatLocal(cursor))) {
+        streak++;
+        cursor.setDate(cursor.getDate() - 1);
+      }
+      return streak;
+    }
+
+    function getNextUnreadDay() {
+      for (const item of READING_PLAN) {
+        if (!appState.completed[item.day]) {
+          return item;
+        }
+      }
+      return READING_PLAN[READING_PLAN.length - 1];
+    }
+
+    /**
+     * RENDERIZAÇÃO DO PAINEL DE PROGRESSO (DASHBOARD)
+     */
+    function renderDashboard() {
+      const totalDays = READING_PLAN.length;
+      const completedCount = Object.keys(appState.completed).filter(k => appState.completed[k]).length;
+      const notesCount = Object.keys(appState.notes).filter(k => appState.notes[k] && appState.notes[k].trim().length > 0).length;
+      const percentage = Math.round((completedCount / totalDays) * 100);
+      const streak = calculateStreak();
+
+      document.getElementById('statPercent').textContent = `${percentage}%`;
+      document.getElementById('statDays').innerHTML = `${completedCount} <span class="text-sm font-sans font-normal text-stone-400">/ ${totalDays}</span>`;
+      document.getElementById('statStreak').textContent = `${streak}d`;
+      document.getElementById('statNotesCount').textContent = `${notesCount} ${notesCount === 1 ? 'anotação salva' : 'anotações salvas'}`;
+      document.getElementById('overallProgressBar').style.width = `${percentage}%`;
+
+      // Próximo dia em destaque
+      const nextItem = getNextUnreadDay();
+      const allDone = completedCount === totalDays;
+      document.getElementById('nextDayBadge').textContent = allDone
+        ? `Jornada Concluída! • Revisitar Dia ${nextItem.day}`
+        : `Próxima Leitura • Dia ${nextItem.day} (${PHASES_META[nextItem.phase].shortTitle})`;
+      document.getElementById('nextDayTitle').textContent = nextItem.title;
+      document.getElementById('nextDayReflectionPreview').textContent = nextItem.reflection;
+      document.getElementById('btnOpenNextDay').onclick = () => openModal(nextItem.day);
+
+      // Barras de progresso por Fase (1 a 6)
+      const phasesContainer = document.getElementById('phasesProgressContainer');
+      phasesContainer.innerHTML = '';
+
+      for (let p = 1; p <= 6; p++) {
+        const phaseItems = READING_PLAN.filter(i => i.phase === p);
+        const phaseDone = phaseItems.filter(i => Boolean(appState.completed[i.day])).length;
+        const phasePct = Math.round((phaseDone / phaseItems.length) * 100);
+
+        const row = document.createElement('button');
+        row.type = 'button';
+        row.className = 'w-full text-left group focus:outline-none';
+        row.onclick = () => {
+          setPhaseFilter(String(p));
+          document.getElementById('phaseFilterPills').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        };
+
+        row.innerHTML = `
+          <div class="flex items-center justify-between text-xs mb-1">
+            <span class="font-medium text-stone-700 dark:text-stone-300 group-hover:text-amber-800 dark:group-hover:text-amber-400 transition">
+              ${PHASES_META[p].shortTitle}
+            </span>
+            <span class="text-stone-500 dark:text-stone-400 font-mono text-[11px]">
+              ${phaseDone}/${phaseItems.length} (${phasePct}%)
+            </span>
+          </div>
+          <div class="w-full h-2 bg-parchment-100 dark:bg-stone-800 rounded-full overflow-hidden">
+            <div class="h-full ${phasePct === 100 ? 'bg-emerald-600 dark:bg-emerald-500' : 'bg-amber-700 dark:bg-amber-500'} rounded-full transition-all duration-300" style="width: ${phasePct}%"></div>
+          </div>
+        `;
+        phasesContainer.appendChild(row);
+      }
+    }
+
+    /**
+     * FILTRAGEM E RENDERIZAÇÃO DOS CARDS DE LEITURA
+     */
+    function normalizeText(str) {
+      return str.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    }
+
+    function getFilteredDays() {
+      const query = normalizeText(currentFilters.search.trim());
+
+      return READING_PLAN.filter(item => {
+        // Filtro por Fase
+        if (currentFilters.phase !== 'all' && String(item.phase) !== currentFilters.phase) {
+          return false;
+        }
+
+        // Filtro por Status
+        const isCompleted = Boolean(appState.completed[item.day]);
+        const hasNote = Boolean(appState.notes[item.day] && appState.notes[item.day].trim().length > 0);
+
+        if (currentFilters.status === 'completed' && !isCompleted) return false;
+        if (currentFilters.status === 'pending' && isCompleted) return false;
+        if (currentFilters.status === 'notes' && !hasNote) return false;
+
+        // Filtro por Busca textual
+        if (query) {
+          const dayText = `dia ${item.day} ${String(item.day).padStart(3, '0')}`;
+          const searchable = normalizeText(`${dayText} ${item.title} ${item.reflection} ${appState.notes[item.day] || ''}`);
+          if (!searchable.includes(query)) return false;
+        }
+
+        return true;
+      });
+    }
+
+    function renderDaysGrid() {
+      const grid = document.getElementById('daysGrid');
+      const emptyState = document.getElementById('emptyState');
+      const resultsCount = document.getElementById('resultsCount');
+      const filtered = getFilteredDays();
+
+      resultsCount.textContent = `Exibindo ${filtered.length} ${filtered.length === 1 ? 'dia de leitura' : 'dias de leitura'}`;
+      grid.innerHTML = '';
+
+      if (filtered.length === 0) {
+        grid.classList.add('hidden');
+        emptyState.classList.remove('hidden');
+        return;
+      }
+
+      grid.classList.remove('hidden');
+      emptyState.classList.add('hidden');
+
+      const fragment = document.createDocumentFragment();
+
+      filtered.forEach(item => {
+        const isCompleted = Boolean(appState.completed[item.day]);
+        const hasNote = Boolean(appState.notes[item.day] && appState.notes[item.day].trim().length > 0);
+
+        const card = document.createElement('article');
+        card.className = `group relative rounded-2xl p-4 sm:p-5 border transition-all cursor-pointer flex flex-col justify-between gap-3 ${
+          isCompleted
+            ? 'bg-emerald-50/40 dark:bg-emerald-950/15 border-emerald-200/80 dark:border-emerald-900/50'
+            : 'bg-white dark:bg-parchment-900 border-parchment-200 dark:border-stone-800 hover:border-amber-400 dark:hover:border-amber-700 hover:shadow-md'
+        }`;
+
+        card.onclick = (e) => {
+          // Evita abrir o modal se clicou diretamente no botão de checkbox
+          if (e.target.closest('.quick-check-btn')) return;
+          openModal(item.day);
+        };
+
+        card.innerHTML = `
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-2.5">
+              <div class="flex items-center gap-2">
+                <span class="px-2.5 py-0.5 rounded-lg text-xs font-bold ${
+                  isCompleted
+                    ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/60 dark:text-emerald-300'
+                    : 'bg-parchment-100 text-amber-900 dark:bg-stone-800 dark:text-amber-400'
+                }">
+                  Dia ${String(item.day).padStart(3, '0')}
+                </span>
+                <span class="text-[11px] font-medium text-stone-400 dark:text-stone-500">
+                  Fase ${item.phase}
+                </span>
+              </div>
+
+              <div class="flex items-center gap-1.5">
+                ${hasNote ? `
+                  <span title="Possui anotação pessoal" class="p-1.5 rounded-lg bg-amber-100/80 dark:bg-amber-900/40 text-amber-800 dark:text-amber-300">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                    </svg>
+                  </span>
+                ` : ''}
+                <button type="button" aria-label="${isCompleted ? 'Desmarcar leitura' : 'Marcar como lido'}"
+                  title="${isCompleted ? 'Concluído (clique para desmarcar)' : 'Marcar dia como concluído'}"
+                  class="quick-check-btn w-7 h-7 rounded-lg flex items-center justify-center border transition ${
+                    isCompleted
+                      ? 'bg-emerald-600 border-emerald-600 text-white shadow-xs'
+                      : 'bg-parchment-50 dark:bg-stone-800 border-stone-300 dark:border-stone-600 text-transparent hover:border-amber-700'
+                  }">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+            <h3 class="font-serif-title text-base sm:text-lg font-bold mb-1.5 transition ${
+              isCompleted
+                ? 'text-stone-600 dark:text-stone-400'
+                : 'text-stone-900 dark:text-stone-100 group-hover:text-amber-900 dark:group-hover:text-amber-300'
+            }">
+              ${item.title}
+            </h3>
+
+            <p class="text-xs text-stone-600 dark:text-stone-400 leading-relaxed line-clamp-2">
+              ${item.reflection}
+            </p>
+          </div>
+
+          <div class="pt-2 border-t border-parchment-100 dark:border-stone-800/80 flex items-center justify-between text-[11px] text-stone-400">
+            <span>~15 min • NVI</span>
+            <span class="font-medium text-amber-800 dark:text-amber-400 group-hover:underline">
+              ${hasNote ? 'Ver reflexão e nota →' : 'Refletir →'}
+            </span>
+          </div>
+        `;
+
+        const checkBtn = card.querySelector('.quick-check-btn');
+        checkBtn.onclick = () => toggleDayCompletion(item.day);
+
+        fragment.appendChild(card);
+      });
+
+      grid.appendChild(fragment);
+    }
+
+    /**
+     * INTERAÇÕES DE CONCLUSÃO, FILTROS E MODAL DE REFLEXÃO
+     */
+    function toggleDayCompletion(dayNumber) {
+      if (appState.completed[dayNumber]) {
+        delete appState.completed[dayNumber];
+        showToast(`Dia ${dayNumber} marcado como pendente.`);
+      } else {
+        appState.completed[dayNumber] = getTodayISO();
+        showToast(`Dia ${dayNumber} concluído! Continue firme na jornada.`);
+      }
+      saveState();
+      renderDashboard();
+      renderDaysGrid();
+      if (activeModalDay === dayNumber) {
+        updateModalCompleteButton(dayNumber);
+      }
+    }
+
+    function setPhaseFilter(phaseVal) {
+      currentFilters.phase = phaseVal;
+
+      document.querySelectorAll('.phase-pill').forEach(btn => {
+        const isActive = btn.dataset.phase === phaseVal;
+        btn.className = isActive
+          ? 'phase-pill shrink-0 px-3 py-1.5 rounded-full text-xs font-medium bg-amber-800 text-white dark:bg-amber-600 transition'
+          : 'phase-pill shrink-0 px-3 py-1.5 rounded-full text-xs font-medium bg-parchment-100 dark:bg-stone-800 text-stone-700 dark:text-stone-300 hover:bg-parchment-200 dark:hover:bg-stone-700 transition';
+      });
+
+      const banner = document.getElementById('activePhaseBanner');
+      if (phaseVal !== 'all' && PHASES_META[phaseVal]) {
+        const meta = PHASES_META[phaseVal];
+        banner.innerHTML = `<strong class="text-amber-900 dark:text-amber-300">${meta.fullTitle}:</strong> ${meta.description}`;
+        banner.classList.remove('hidden');
+      } else {
+        banner.classList.add('hidden');
+      }
+
+      renderDaysGrid();
+    }
+
+    function setStatusFilter(statusVal) {
+      currentFilters.status = statusVal;
+      document.querySelectorAll('.status-btn').forEach(btn => {
+        const isActive = btn.dataset.status === statusVal;
+        btn.className = isActive
+          ? 'status-btn px-3 py-1.5 text-xs font-medium rounded-lg transition bg-white dark:bg-stone-700 text-stone-900 dark:text-white shadow-sm'
+          : 'status-btn px-3 py-1.5 text-xs font-medium rounded-lg transition text-stone-600 dark:text-stone-300 hover:text-stone-900';
+      });
+      renderDaysGrid();
+    }
+
+    function openModal(dayNumber) {
+      const item = READING_PLAN.find(d => d.day === dayNumber);
+      if (!item) return;
+
+      activeModalDay = dayNumber;
+      document.getElementById('modalDayBadge').textContent = `Dia ${String(item.day).padStart(3, '0')}`;
+      document.getElementById('modalPhaseBadge').textContent = PHASES_META[item.phase].fullTitle;
+      document.getElementById('modalTitle').textContent = item.title;
+      document.getElementById('modalReflectionKey').textContent = item.reflection;
+
+      const textarea = document.getElementById('modalNoteTextarea');
+      textarea.value = appState.notes[dayNumber] || '';
+      document.getElementById('noteSaveStatus').classList.add('opacity-0');
+
+      document.getElementById('btnPrevDay').disabled = dayNumber <= 1;
+      document.getElementById('btnNextDayModal').disabled = dayNumber >= READING_PLAN.length;
+
+      updateModalCompleteButton(dayNumber);
+
+      const modal = document.getElementById('reflectionModal');
+      modal.classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeModal() {
+      activeModalDay = null;
+      document.getElementById('reflectionModal').classList.add('hidden');
+      document.body.style.overflow = '';
+    }
+
+    function updateModalCompleteButton(dayNumber) {
+      const btn = document.getElementById('btnToggleCompleteModal');
+      const isCompleted = Boolean(appState.completed[dayNumber]);
+
+      if (isCompleted) {
+        btn.className = 'inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition';
+        btn.innerHTML = `
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+          </svg>
+          <span>Leitura Concluída</span>
+        `;
+      } else {
+        btn.className = 'inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold bg-amber-800 hover:bg-amber-900 dark:bg-amber-600 dark:hover:bg-amber-500 text-white shadow-sm transition';
+        btn.innerHTML = `
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          <span>Marcar como Concluído</span>
+        `;
+      }
+    }
+
+    /**
+     * BACKUP: EXPORTAR, IMPORTAR E RESETAR PROGRESSO
+     */
+    function exportBackup() {
+      const payload = {
+        app: "Trajetória Bíblica NVI",
+        version: 1,
+        exportedAt: new Date().toISOString(),
+        data: appState
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `trajetoria-biblica-nvi-backup-${getTodayISO()}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Backup (.json) exportado com sucesso!');
+    }
+
+    function importBackup(file) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          const importedData = parsed.data ? parsed.data : parsed;
+
+          if (!importedData || typeof importedData.completed !== 'object' || typeof importedData.notes !== 'object') {
+            throw new Error('Formato de arquivo inválido.');
+          }
+
+          appState.completed = importedData.completed;
+          appState.notes = importedData.notes;
+          if (importedData.theme === 'dark' || importedData.theme === 'light') {
+            appState.theme = importedData.theme;
+          }
+
+          saveState();
+          applyTheme();
+          renderDashboard();
+          renderDaysGrid();
+          showToast('Progresso e anotações restaurados com sucesso!');
+        } catch (err) {
+          console.error('Erro na importação:', err);
+          showToast('Erro: Arquivo JSON inválido ou corrompido.');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function openConfirmDialog(title, message, onConfirm) {
+      document.getElementById('confirmTitle').textContent = title;
+      document.getElementById('confirmMessage').textContent = message;
+      confirmCallback = onConfirm;
+      document.getElementById('confirmModal').classList.remove('hidden');
+    }
+
+    function closeConfirmDialog() {
+      confirmCallback = null;
+      document.getElementById('confirmModal').classList.add('hidden');
+    }
+
+    /**
+     * NOTIFICAÇÃO TOAST
+     */
+    let toastTimer = null;
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      const toastMsg = document.getElementById('toastMessage');
+      toastMsg.textContent = msg;
+      toast.classList.remove('hidden');
+      toast.classList.add('flex');
+
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+        toast.classList.remove('flex');
+      }, 3200);
+    }
+
+    /**
+     * INICIALIZAÇÃO E LISTENERS DE EVENTOS
+     */
+    document.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      renderDashboard();
+      renderDaysGrid();
+
+      // Alternar Tema Claro / Escuro
+      document.getElementById('btnTheme').addEventListener('click', () => {
+        appState.theme = appState.theme === 'dark' ? 'light' : 'dark';
+        applyTheme();
+        saveState();
+      });
+
+      // Busca
+      document.getElementById('searchInput').addEventListener('input', (e) => {
+        currentFilters.search = e.target.value;
+        renderDaysGrid();
+      });
+
+      // Filtros de Status
+      document.querySelectorAll('.status-btn').forEach(btn => {
+        btn.addEventListener('click', () => setStatusFilter(btn.dataset.status));
+      });
+
+      // Filtros de Fase
+      document.querySelectorAll('.phase-pill').forEach(btn => {
+        btn.addEventListener('click', () => setPhaseFilter(btn.dataset.phase));
+      });
+
+      // Limpar Filtros
+      document.getElementById('btnClearFilters').addEventListener('click', () => {
+        document.getElementById('searchInput').value = '';
+        currentFilters.search = '';
+        setStatusFilter('all');
+        setPhaseFilter('all');
+      });
+
+      // Eventos do Modal de Reflexão
+      document.getElementById('btnCloseModal').addEventListener('click', closeModal);
+      document.getElementById('modalBackdrop').addEventListener('click', closeModal);
+
+      document.getElementById('btnToggleCompleteModal').addEventListener('click', () => {
+        if (activeModalDay !== null) {
+          toggleDayCompletion(activeModalDay);
+        }
+      });
+
+      document.getElementById('btnPrevDay').addEventListener('click', () => {
+        if (activeModalDay > 1) openModal(activeModalDay - 1);
+      });
+
+      document.getElementById('btnNextDayModal').addEventListener('click', () => {
+        if (activeModalDay < READING_PLAN.length) openModal(activeModalDay + 1);
+      });
+
+      // Salvamento automático das anotações no diário
+      let noteSaveTimeout = null;
+      document.getElementById('modalNoteTextarea').addEventListener('input', (e) => {
+        if (activeModalDay === null) return;
+        const val = e.target.value;
+        if (val.trim().length > 0) {
+          appState.notes[activeModalDay] = val;
+        } else {
+          delete appState.notes[activeModalDay];
+        }
+        saveState();
+
+        const statusBadge = document.getElementById('noteSaveStatus');
+        statusBadge.classList.remove('opacity-0');
+        clearTimeout(noteSaveTimeout);
+        noteSaveTimeout = setTimeout(() => {
+          statusBadge.classList.add('opacity-0');
+          renderDashboard();
+          renderDaysGrid();
+        }, 700);
+      });
+
+      // Fechar modais com tecla ESC
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          if (!document.getElementById('confirmModal').classList.contains('hidden')) {
+            closeConfirmDialog();
+          } else if (activeModalDay !== null) {
+            closeModal();
+          }
+        }
+      });
+
+      // Exportar, Importar e Resetar
+      document.getElementById('btnExport').addEventListener('click', exportBackup);
+
+      document.getElementById('inputImport').addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        importBackup(file);
+        e.target.value = '';
+      });
+
+      document.getElementById('btnReset').addEventListener('click', () => {
+        openConfirmDialog(
+          'Resetar todo o progresso?',
+          'Isso apagará todas as suas marcações de dias concluídos e todas as anotações do diário salvas neste navegador. Recomendamos exportar um backup antes.',
+          () => {
+            appState.completed = {};
+            appState.notes = {};
+            saveState();
+            renderDashboard();
+            renderDaysGrid();
+            closeConfirmDialog();
+            showToast('Progresso reiniciado.');
+          }
+        );
+      });
+
+      document.getElementById('btnConfirmCancel').addEventListener('click', closeConfirmDialog);
+      document.getElementById('btnConfirmAccept').addEventListener('click', () => {
+        if (typeof confirmCallback === 'function') confirmCallback();
+      });
+    });
+  </script>
+</body>
+</html>
